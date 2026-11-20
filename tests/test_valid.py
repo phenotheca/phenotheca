@@ -294,6 +294,9 @@ def test_windows_line_ends(dataset):
     ("Germplasm", "ostrin", "Donor", "MÍŠA LÍŠKA"),
     # Letters of other alphabets, which can never be taken as garbled
     ("Germplasm", "ostrin", "Comments", "Has VfGβ1 and VfγECS."),
+    # Letters of any alphabet, with their accents and vowel signs, also when an accent is stored apart from its letter
+    ("Germplasm", "ostrin", "AlternativeName", "हिंदी;สวัสดี;Ελληνικά;Русский;中文;한국어;Tiếng Việt"),
+    ("Germplasm", "ostrin", "Donor", "René Heise"),
     ("Germplasm", "ostrin", "Comments", "Symbols: !\"#$%&'()*+,-./:<>?@[\\]^_`{|}~\nand a second line."),
     ("Germplasm", "ostrin", "AlternativeName", "OS 2;Ostrin (2nd)"),
     # Dates that are normal on the other side of their experiment: a score of harvested seed after its end, and a

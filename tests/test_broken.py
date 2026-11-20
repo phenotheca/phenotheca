@@ -21,8 +21,9 @@ NOT_A_LIST = ("is not a list written value1;value2. Separate the values with ';'
               "empty values.")
 SYMBOLS = ("the symbols of a US keyboard, apart from ';' and '=', which have meanings of their own. Write other "
            "symbols in words, such as 'degrees' for '°'.")
-TEXT_RULE = f"Text can only hold letters, the digits 0-9, spaces and {SYMBOLS}"
-LONG_TEXT_RULE = f"Text can only hold letters, the digits 0-9, spaces, line breaks and {SYMBOLS}"
+LETTERS = "Text can only hold letters in their usual form, with their accents, the digits 0-9, spaces"
+TEXT_RULE = f"{LETTERS} and {SYMBOLS}"
+LONG_TEXT_RULE = f"{LETTERS}, line breaks and {SYMBOLS}"
 NOT_ONE_TABLE = "Give either one collection sheet (.xlsx) or CSV files, not both or several workbooks."
 QUOTES = "Check its quote marks: a value that starts with \" has to end with \" too."
 NO_VALUES = "has no values, but rows after it do. Delete the row. If the rows below it are not part of the table, " \
@@ -367,6 +368,15 @@ def test_digits_other_than_0_to_9(dataset, table, rid, column, value, digits):
     ("Comments", "Large​seeds.", "the invisible character U+200B (zero width space)"),
     ("Comments", "Large\tseeds.", "a tab"),
     ("Comments", "Seeds ١٢ mm long.", "'١' and '٢'"),
+    # Variants of letters, which Python counts as letters
+    ("Comments", "Germinates best at 20 ºC.", "'º' (a variant of 'o')"),
+    ("Comments", "Sown in the 2ª week.", "'ª' (a variant of 'a')"),
+    ("Comments", "Seeds weigh 5 µg more.", "'µ' (a variant of 'μ')"),
+    ("Comments", "Sown in the ﬁeld.", "'ﬁ' (a variant of 'fi')"),
+    ("Comments", "Ｏｓｔｒｉｎ seeds.", "'Ｏ' (a variant of 'O'), 'ｓ' (a variant of 's'), 'ｔ' (a variant of 't'), "
+                                     "'ｒ' (a variant of 'r'), 'ｉ' (a variant of 'i') and 'ｎ' (a variant of 'n')"),
+    # An accent goes on the letter before it
+    ("Comments", "Sown on day 5́.", "U+0301 (combining acute accent) with no letter before it"),
     ("Name", "Ostrin\nOS", "a line break"),
     ("AlternativeName", "OS=2", "'='"),
 ])

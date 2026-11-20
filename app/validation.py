@@ -54,9 +54,9 @@ RANGE = re.compile(rf"({NUMBER.pattern})?\.\.({NUMBER.pattern})?")
 THOUSANDS = re.compile(r"-?[1-9][0-9]{0,2},[0-9]{3}")
 ID = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 ID_CHARACTER = re.compile(r"[A-Za-z0-9_]")
-# Besides letters, the digits 0-9 and spaces, text can hold the symbols of a US keyboard (ASCII), apart from ';',
-# which separates the values of a list, and '=', which joins an FTID to its value in Features cells. Other symbols,
-# such as '°', are garbled when a file is read in the wrong encoding.
+# Besides letters, with their accents, the digits 0-9 and spaces, text can hold the symbols of a US keyboard (ASCII),
+# apart from ';', which separates the values of a list, and '=', which joins an FTID to its value in Features cells.
+# Other symbols, such as '°', are written in words.
 TEXT_SYMBOLS = set(string.punctuation) - {";", "="}
 # Dates before this get a warning, as they are more often a mistake, such as 0025 for 2025, than a real date
 EARLY = date(1950, 1, 1)
@@ -673,24 +673,54 @@ def garbled_problem(value: str) -> str | None:
     return None
 
 
+def usual_form(c: str) -> str:
+    """
+    The usual form of a character, as Unicode gives it. A variant, which Unicode has only to match older character
+    sets, is given as what it stands for: the ligature 'ﬁ' as 'fi', a full-width 'Ａ' as 'A', 'º' as 'o'.
+    """
+    return unicodedata.normalize("NFKC", c)
+
+
+def is_mark(c: str) -> bool:
+    """Whether a character is a mark that goes on the letter before it, such as an accent or a vowel sign."""
+    return unicodedata.category(c).startswith("M")
+
+
+def text_character_name(c: str) -> str:
+    """How messages name a character that text cannot hold, saying what a variant of a letter stands for."""
+    if c.isalpha() and usual_form(c) != c:
+        return f"'{c}' (a variant of '{usual_form(c)}')"
+    if is_mark(c):
+        return f"U+{ord(c):04X} ({unicodedata.name(c, 'a mark').lower()}) with no letter before it"
+    return character_name(c)
+
+
 def text_problem(value: str, kind: str = "text", subject: str = "the text") -> str | None:
     """
-    What is wrong with text, or None if nothing is. Text holds only letters, the digits 0-9, spaces and
-    TEXT_SYMBOLS. Long text can hold line breaks too, and a list ';' between its values. Text that looks garbled is
-    named as such, as its characters are not what is wrong.
+    What is wrong with text, or None if nothing is. Text holds only letters in their usual form, with marks such as
+    accents after them, the digits 0-9, spaces and TEXT_SYMBOLS. Long text can hold line breaks too, and a list ';'
+    between its values. Text that looks garbled is named as such, as its characters are not what is wrong.
     subject is how the message starts: "the text", or the value in quotes.
     """
     garbled = garbled_problem(value)
     if garbled:
         return garbled
     allowed = TEXT_SYMBOLS | {"text": {" "}, "long_text": {" ", "\n", "\r"}, "list": {" ", ";"}}[kind]
-    bad = [c for c in dict.fromkeys(value) if not (c.isalpha() or c in "0123456789" or c in allowed)]
+    bad = []
+    on_letter = False  # whether the character before is a letter, or a mark on one
+    for c in value:
+        letter = c.isalpha() and usual_form(c) == c
+        mark = on_letter and is_mark(c) and usual_form(c) == c
+        if not (letter or mark or c in "0123456789" or c in allowed) and c not in bad:
+            bad.append(c)
+        on_letter = letter or mark
     if not bad:
         return None
     breaks = ", line breaks" if kind == "long_text" else ""
-    return (f"{subject} contains {character_names(bad)}. Text can only hold letters, the digits 0-9, spaces{breaks} "
-            "and the symbols of a US keyboard, apart from ';' and '=', which have meanings of their own. Write "
-            "other symbols in words, such as 'degrees' for '°'.")
+    return (f"{subject} contains {joined([text_character_name(c) for c in bad])}. Text can only hold letters in their "
+            f"usual form, with their accents, the digits 0-9, spaces{breaks} and the symbols of a US keyboard, apart "
+            "from ';' and '=', which have meanings of their own. Write other symbols in words, such as 'degrees' for "
+            "'°'.")
 
 
 def list_problem(value: str) -> str | None:
