@@ -4,7 +4,7 @@ one is it with one thing changed, and has to fail with exactly the message the v
 """
 import pytest
 
-from helpers import GREENHOUSE, TRIAL, check, fails, passes
+from helpers import GARBLED, GREENHOUSE, TRIAL, check, fails, passes
 from validation import YAML_HINT, Affiliation, Grant, Person
 
 RHEA = "0000-0002-1825-0097"
@@ -244,6 +244,11 @@ BROKEN = [
      "family_name contains a line break. Write it on one line, without such characters."),
     ("family_name: Ova", "family_name: [Ova]", "family_name",
      "family_name has to be one value, on the same line as 'family_name:'."),
+    ("family_name: Ova", "family_name: HÃ¸jgÃ¥rd", "family_name",
+     f"'HÃ¸jgÃ¥rd' looks garbled, and was probably 'Højgård'. {GARBLED}"),
+    # 'í' turns into 'Ã' and an invisible soft hyphen, which is named as garbled, not as invisible
+    ("given_names: Ann", "given_names: Ana SolÃ­s", "given_names",
+     f"'SolÃ­s' looks garbled, and was probably 'Solís'. {GARBLED}"),
     # ORCID iDs
     (RHEA, "0000-0002-1825-0098", "0000-0002-1825-0098",
      "'0000-0002-1825-0098' is not an ORCID iD: its last character, which checks the others, does not fit them. "

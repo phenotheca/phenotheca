@@ -289,6 +289,11 @@ def test_windows_line_ends(dataset):
     ("Experiment", TRIAL, "GPSCoordinates", "56;10"),
     # Text: letters with accents, and every symbol of a US keyboard but ';' and '=', and in long text line breaks
     ("Germplasm", "ostrin", "Donor", "Søren Højgård"),
+    # Real words that turn back into letters of other alphabets, the way garbled text is turned back
+    ("Germplasm", "ostrin", "Comments", "Collected near Úžice and Úšovice."),
+    ("Germplasm", "ostrin", "Donor", "MÍŠA LÍŠKA"),
+    # Letters of other alphabets, which can never be taken as garbled
+    ("Germplasm", "ostrin", "Comments", "Has VfGβ1 and VfγECS."),
     ("Germplasm", "ostrin", "Comments", "Symbols: !\"#$%&'()*+,-./:<>?@[\\]^_`{|}~\nand a second line."),
     ("Germplasm", "ostrin", "AlternativeName", "OS 2;Ostrin (2nd)"),
     # Dates that are normal on the other side of their experiment: a score of harvested seed after its end, and a

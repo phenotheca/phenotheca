@@ -6,8 +6,8 @@ from datetime import datetime, time
 
 import pytest
 
-from helpers import (GREENHOUSE, POT, SCHEMA, SCORE, SPECTRUM, TRIAL, UNIT, Dataset, edit_workbook, error, fails,
-                     make_workbook, passes, set_sheet_cell)
+from helpers import (GARBLED, GREENHOUSE, POT, SCHEMA, SCORE, SPECTRUM, TRIAL, UNIT, Dataset, edit_workbook, error,
+                     fails, make_workbook, passes, set_sheet_cell)
 from validation import READ_ME_SHEET, READ_ME_TITLE
 
 TABLES = ("Germplasm, SeedLot, Experiment, ExperimentalUnit, ExperimentIntervention, Management, "
@@ -377,6 +377,27 @@ def test_text_with_characters_it_cannot_hold(dataset, column, value, named):
     fails(dataset.files(), f"{dataset.where('Germplasm', 'ostrin', column)}: the text contains {named}. {rule}")
 
 
+@pytest.mark.parametrize("column, value, word, original", [
+    # 'í' turns into 'Ã' and an invisible soft hyphen
+    ("Donor", "SolÃ­s", "SolÃ­s", "Solís"),
+    # Garbled twice
+    ("Donor", "SolÃƒÂ­s", "SolÃƒÂ­s", "Solís"),
+    # Only the second word is garbled
+    ("Donor", "Søren HÃ¸jgÃ¥rd", "HÃ¸jgÃ¥rd", "Højgård"),
+    # Every character is a letter, which text can hold
+    ("Comments", "Donated by LÃºcia.\nSown late.", "LÃºcia.", "Lúcia."),
+    # 'č' has a byte that Windows text has no character for, which is read as the invisible character U+008D
+    ("Comments", "Grown by the BeÄ\u008dva.", "BeÄ\u008dva.", "Bečva."),
+    # A symbol, which text cannot hold, is named as garbled first
+    ("Comments", "Germinates best at 20 Â°C.", "Â°C.", "°C."),
+    ("AlternativeName", "OS 2;Ã˜strin", "Ã˜strin", "Østrin"),
+])
+def test_garbled_text(dataset, column, value, word, original):
+    dataset.set("Germplasm", "ostrin", column, value)
+    fails(dataset.files(), f"{dataset.where('Germplasm', 'ostrin', column)}: '{word}' looks garbled, and was probably "
+                           f"'{original}'. {GARBLED}")
+
+
 @pytest.mark.parametrize("table, rid, column, value", [
     ("Germplasm", "vandrel", "AlternativeName", "NB 117; Nordbean 117"),
     ("Germplasm", "vandrel", "AlternativeName", "NB 117;"),
@@ -561,6 +582,7 @@ def test_features_cell_not_written_ftid_is_value(dataset, cell):
     ("soil_ph=1e999", f"'1e999' {INFINITE}"),
     ("plant_count=١٢", "'١٢' has digits other than 0-9: '١' and '٢'. Write them as 0-9."),
     ("tissue=leaf °", f"'leaf °' contains '°'. {TEXT_RULE}"),
+    ("tissue=Ã¦rt", f"'Ã¦rt' looks garbled, and was probably 'ært'. {GARBLED}"),
 ])
 def test_feature_value_that_does_not_fit(dataset, cell, problem):
     dataset.set("ExperimentalUnit", UNIT, "Features", cell)

@@ -616,12 +616,73 @@ def coordinates_problem(value: str) -> str | None:
     return f"'{value}' is not written latitude;longitude in decimal degrees, e.g. 56.170308;10.207013.{hint}"
 
 
+def windows_bytes(text: str) -> bytes | None:
+    """
+    The bytes that text would have been read from as Windows text, or None if it could not have been. A byte that
+    Windows text has no character for is read as the invisible character with its number, U+0080 to U+009F.
+    """
+    try:
+        return b"".join(bytes([ord(c)]) if 0x80 <= ord(c) <= 0x9F else c.encode("cp1252") for c in text)
+    except UnicodeEncodeError:
+        return None
+
+
+def could_be_latin(c: str) -> bool:
+    """
+    Whether a character can be in text written in Latin letters: a Latin letter, or a symbol such as '°', '–' or '€'.
+    Unicode numbers these from 0 to 0x2FF, apart from other Latin letters, and symbols from 0x2000 to 0x22FF. An
+    accent on its own is not one of them, or names in capitals such as the Czech MÍŠA would be taken as garbled.
+    """
+    return c.isprintable() and (ord(c) < 0x300 or 0x2000 <= ord(c) < 0x2300
+                                or (c.isalpha() and "LATIN" in unicodedata.name(c, "")))
+
+
+def ungarbled(word: str) -> str | None:
+    """
+    What a word was before it was garbled, or None if it does not look garbled. Text is garbled when it is saved as
+    UTF-8 and read as Windows text, as Excel reads a CSV file that it opens directly. UTF-8 stores each character
+    outside ASCII as two or more bytes, and Windows text reads each byte as a character of its own, so 'ø' turns into
+    'Ã¸'. Real words almost never read as UTF-8 when turned back into those bytes. The few that do, such as the Czech
+    place name Úžice, turn back into letters of other alphabets, so a word only counts as garbled if it turns back
+    into Latin letters. A word garbled more than once is turned back as many times.
+    """
+    stages = [word]
+    while True:
+        data = windows_bytes(stages[-1])
+        try:
+            earlier = data.decode("utf-8") if data is not None else stages[-1]
+        except UnicodeDecodeError:
+            earlier = stages[-1]
+        if earlier == stages[-1]:
+            break
+        stages.append(earlier)
+    return next((stage for stage in reversed(stages[1:]) if all(could_be_latin(c) for c in stage)), None)
+
+
+def garbled_problem(value: str) -> str | None:
+    """What is wrong with text that looks garbled, naming its first garbled word, or None if it does not."""
+    if value.isascii():
+        return None
+    # Words are split only where the characters are ASCII, which UTF-8 never stores as part of another character
+    for word in re.split(r"[ \t\r\n;=]+", value):
+        original = ungarbled(word)
+        if original:
+            return (f"'{word}' looks garbled, and was probably '{original}'. Text is garbled like this when a file "
+                    "saved as UTF-8 is read as Windows text, as Excel does with a CSV file that it opens directly, "
+                    "and then saved again. Use a copy from before it was garbled, or correct the text.")
+    return None
+
+
 def text_problem(value: str, kind: str = "text", subject: str = "the text") -> str | None:
     """
     What is wrong with text, or None if nothing is. Text holds only letters, the digits 0-9, spaces and
-    TEXT_SYMBOLS. Long text can hold line breaks too, and a list ';' between its values.
+    TEXT_SYMBOLS. Long text can hold line breaks too, and a list ';' between its values. Text that looks garbled is
+    named as such, as its characters are not what is wrong.
     subject is how the message starts: "the text", or the value in quotes.
     """
+    garbled = garbled_problem(value)
+    if garbled:
+        return garbled
     allowed = TEXT_SYMBOLS | {"text": {" "}, "long_text": {" ", "\n", "\r"}, "list": {" ", ";"}}[kind]
     bad = [c for c in dict.fromkeys(value) if not (c.isalpha() or c in "0123456789" or c in allowed)]
     if not bad:
@@ -1136,6 +1197,9 @@ def yaml_text(source: str, node: yaml.Node, key: str, what: str = "") -> str | N
         raise ValidationError(f"{at(source, node)}: {what} cannot be {NONE}. Fill it in.")
     if value != value.strip():
         raise ValidationError(f"{at(source, node)}: '{value}' has spaces before or after it. Remove them.")
+    garbled = garbled_problem(value)
+    if garbled:
+        raise ValidationError(f"{at(source, node)}: {garbled}")
     bad = [c for c in dict.fromkeys(value) if not c.isprintable()]
     if bad:
         raise ValidationError(f"{at(source, node)}: {what} contains {character_names(bad)}. Write it on one line, "

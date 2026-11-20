@@ -38,6 +38,11 @@ SPECTRUM = f"{GREENHOUSE}_000005"  # a Phenotype row with Features wavelength=14
 # The commit that a merge is built with in the tests
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
+# How the validator explains text that looks garbled, after saying what it probably was
+GARBLED = ("Text is garbled like this when a file saved as UTF-8 is read as Windows text, as Excel does with a CSV "
+           "file that it opens directly, and then saved again. Use a copy from before it was garbled, or correct the "
+           "text.")
+
 # Read once rather than for every test, which is slow when the repository is on a network drive
 VALID_FILES = {path.name: path.read_bytes() for path in VALID.iterdir()}
 BLANK_SHEET = collection_sheet.build(SCHEMA)
