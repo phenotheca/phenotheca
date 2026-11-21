@@ -180,6 +180,18 @@ You have the last word: if the AI still doubts something you confirmed, it notes
 > [!NOTE]
 > **Without an AI**, you look for all of this yourself. [Look at everything](../conversion/AI_INSTRUCTIONS.md#look-at-everything) in the AI's instructions lists what to look for, such as hidden sheets, merged cells and dates that could be read either way round.
 
+### The known datasets
+
+Your tables reuse the IDs of data already published in the format, for the same germplasm, seed lots, traits, climate variables and features. If [datasets.md](datasets.md) lists any datasets, download `README.md`, `Germplasm.csv`, `SeedLot.csv`, `PhenotypeDescription.csv`, `ClimateDescription.csv` and `Features.csv` from the latest version of each that you can get. The AI asks for them early, with the links.
+
+1. Make a folder `datasets` in `raw_data`, and in it a folder for the dataset, named after it and its version.
+2. Open the dataset's page on Zenodo, and download the six files from its list of files into that folder.
+3. Make them read-only, as in [step 4](#4-set-up-the-folder).
+
+When a dataset has a new version, download it into a new folder, and keep the old one.
+
+The files of an open dataset are there for everyone. Those of a restricted dataset can only be downloaded once its owner gives you access, which you may not get. You can request it on the dataset's page, or ask its contact in datasets.md. If you cannot get the files, tell the AI, and it goes on without them.
+
 ### Who to credit
 
 When the data is eventually published, the people behind it should be credited, and so should its funding. Each experiment also needs someone to ask about it, in the years to come. The AI asks for these details early. Save them in a file in `raw_data/notes`, like any other answer. `conversion.py` writes them into `tables/contributors.yaml`, which is handed over with the tables. Credit goes only there, not in the Description of the Experiment table.
@@ -239,7 +251,7 @@ The AI writes `runs/<date>/conversion.py`, which turns `raw_data` into the table
 In practice, steps 6, 7 and 8 go back and forth: making the tables raises new questions, and checking them can show something to fix.
 
 > [!NOTE]
-> **Without an AI**, read the [schema](../schema/schema.md) first, and reuse the IDs already used for germplasm, seed lots, traits, climate variables and features in the [known datasets](datasets.md) you have access to.
+> **Without an AI**, read the [schema](../schema/schema.md) first, and reuse the IDs for germplasm, seed lots, traits, climate variables and features in the tables of the [known datasets](#the-known-datasets).
 >
 > To write `conversion.py` yourself, follow these sections of the AI's instructions. They are written to the AI, but the rules are the same for you.
 >

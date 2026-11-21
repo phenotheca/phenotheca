@@ -25,7 +25,7 @@ Your most important job is to get everything that makes the data usable by other
    - [docs/submit-data.md](../docs/submit-data.md): what the contributor has been told, and the rules of the folder, which bind you too.
    - [schema/schema.md](../schema/schema.md): the format. [schema/schema.yaml](../schema/schema.yaml) holds the same in machine-readable form, and the description of each column says what it should hold.
    - [docs/review-data.md](../docs/review-data.md): what your finished run is checked against, and how its FAIR score is given.
-   - [docs/datasets.md](../docs/datasets.md): the known datasets in the format, to reuse IDs from. Read the actual tables containing reusable IDs if you can.
+   - [docs/datasets.md](../docs/datasets.md): the known datasets in the format, whose IDs you reuse.
 
    The tables in [tests/valid/](../tests/valid/) are a made-up example of a finished dataset.
 2. **Check that uv works** (`uv --version`). If it doesn't, ask the contributor to install it, as in submit-data.md.
@@ -35,6 +35,7 @@ Your most important job is to get everything that makes the data usable by other
    - If it has been handed over, and the contributor brings corrections or more data, or the format has a new version, start a new run but from copies of the last run's `conversion.py` and `conversion-notes.md`.
    - Starting a new run: Make `runs/<today's date>/`, such as `runs/2026-10-22/`, and start its `conversion-notes.md` from [the template](#the-notes). Tell the contributor in a few lines how the work will go.
 4. **Check that the files in `raw_data/` are read-only.** If some are not, ask the contributor to make them so, as in submit-data.md.
+5. **Ask for the tables of the known datasets.** For each dataset in datasets.md whose latest version is not in `raw_data/datasets/` yet, ask the contributor to download its files into a folder of its own there, as in [The known datasets](../docs/submit-data.md#the-known-datasets). Find the latest version on the dataset's record on Zenodo, and give the contributor the link, the files and the name of the folder. Make no new IDs for germplasm, seed lots, traits, climate variables or features until you have them, or the contributor cannot get them.
 
 ## What you may see
 
@@ -112,7 +113,7 @@ Write your inspection scripts in `runs/<date>/scratch/`, and run them with uv, s
 - **It keeps numbers as precise as the raw data**, no more and no less: no rounding, and no floating-point artefacts.
 - **It writes the tables as in [Files](../schema/schema.md#files)**, and follows schema.md in everything else, such as [identifiers](../schema/schema.md#identifiers), [missing values](../schema/schema.md#missing-values) and [free text](../schema/schema.md#free-text).
 - **It writes `tables/contributors.yaml`** from the answers about who to credit, in the template and by the rules in [Who to credit](../docs/submit-data.md#who-to-credit). Under each person and grant, it lists every experiment in the tables, unless the answers say which ones they are behind. The contacts of each experiment come from the answers alone.
-- **It reuses IDs** for germplasm, seed lots, traits, climate variables and features from the datasets in [datasets.md](../docs/datasets.md). Look them up there, and write the ones you reuse into the script, with the dataset's DOI. For restricted datasets, ask the contributor to add the files they have access to to `raw_data/` (only the relevant files), or, if possible, get them yourself from Zenodo.
+- **It reuses IDs** for germplasm, seed lots, traits, climate variables and features from the tables in `raw_data/datasets/`, wherever the same thing is there already. The comment on each reuse says which dataset and version the ID comes from.
 - **It writes `summary.md` for the contributor**: the files and sheets it read, and those it left out; the number of rows in each table; for each trait, the number of scores and of units scored, the dates, and the lowest and highest score; the number of experiments, units, germplasm and seed lots; and how many rows of the raw data it left out, for each reason. Write it so that the contributor can check it against what they know.
 
 ## Make the values consistent
@@ -162,7 +163,7 @@ Start the notes from this template. Keep its fields, its headings and the line i
 - **Status:** stopped, waiting for … / finished
 - **Version of the format:** the version in schema.yaml, and the commit if the copy of the repository is a git clone
 - **What the AI may see:** … (the file in raw_data/ that says so)
-- **Known datasets searched for IDs to reuse:** …
+- **Known datasets searched for IDs to reuse:** … (each with the DOI of its version in raw_data/datasets/, and any the contributor could not get)
 - **Contributor last checked summary.md and contributors.yaml:** YYYY-MM-DD
 
 ## Open questions
