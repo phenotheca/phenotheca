@@ -2,7 +2,7 @@
 
 This guide is for researchers who want to add their phenotype data to Phenotheca. It goes from your raw files to the tables of the [format](../schema/schema.md), and ends with a folder you keep: the raw data, what turned it into the tables, and notes on what was changed and why. Your AI reads this guide too.
 
-You can make the tables in three ways. An AI agent can read your files, ask you about everything it cannot tell from them, and write a script, `conversion.py`, that turns them into the tables. You can write that script yourself, without an AI. Or you can fill in the [collection sheet](#the-collection-sheet), a workbook with one sheet per table of the format. The first two use the same folder and the same steps, the third one fills data manually and then uses the app to validate.
+You can make the tables in three ways. An AI agent can read your files, ask you about everything it cannot tell from them, and write a script, `conversion.py`, that turns them into the tables. You can write that script yourself, without an AI. Or you can fill in the [collection sheet](#the-collection-sheet), a workbook with one sheet per table of the format. The first two use the same folder and the same steps. With the third, you fill in the tables by hand and check them in the app. An AI is the easiest and fastest way to write the script, and the recommended one.
 
 The steps are written for working with an AI. Where it is different without one, a blue box in the step says what to do instead.
 
@@ -19,9 +19,9 @@ The steps are written for working with an AI. Where it is different without one,
 
 ## 1. Choose how to make the tables
 
-Most AI tools send everything the AI reads to the company that runs it. You need permission to share your data that way, and the willingness to. You can limit what the AI sees (step 6).
+Most AI tools send everything the AI reads to the company that runs it. Check that you are allowed to share your data that way, and that you want to. You can limit what the AI sees (step 6).
 
-A script is better than filling in tables by hand: it shows every change made to the raw data, and it can be run again when something turns out to be wrong. An AI writes it for you.
+A script is better than filling in tables by hand. It shows every change made to the raw data, so the conversion can be traced and repeated. When something turns out to be wrong, you correct the script and run it again, instead of starting over.
 
 > [!NOTE]
 > **Without an AI**, you need to know some Python to write the script yourself. The [collection sheet](#the-collection-sheet) needs no programming, and is separate from these steps. If you would rather not share your data with an AI at all, a colleague can do the review in step 9.
@@ -37,17 +37,19 @@ You install these yourself, as the AI is not allowed to install anything. It che
 
 [VS Code](https://code.visualstudio.com/download) is a free program for working with the files in a folder. You open the contribution folder in it, work with the AI there, run commands, and read and write the files, all in one window. Download it, and install it with the choices it suggests.
 
+To open a folder in VS Code, choose *File* → *Open Folder*, and pick the folder. If VS Code asks whether you trust the authors of the files in it, say yes. Its files and folders are then listed on the left. If the list is hidden, choose *View* → *Explorer*.
+
 Files whose names end in `.md`, such as the notes and the summary, are written in Markdown: plain text, with marks for headings, lists and tables. VS Code shows them formatted: right-click one in the list of files on the left, and choose *Open Preview*.
 
 ### An AI tool
 
-It has to work in a folder on your computer, reading the files there and running commands. A chat in a web browser is not enough. These three work inside VS Code. Install the one you choose from its page, and sign in:
+It has to work in a folder on your computer, reading the files there and running commands. A chat in a web browser is not enough. These three work inside VS Code. Choose one, with the account it needs.
 
 - Claude: [Claude Code](https://code.claude.com/docs/en/vs-code), with a Claude account on a paid plan.
 - Gemini: [Google Antigravity](https://antigravity.google/docs/ide/extensions/vscode), with a Google account.
 - ChatGPT: [Codex](https://learn.chatgpt.com/docs/codex/ide), with a ChatGPT account.
 
-Install it as it comes. Don't add connectors, plugins, skills or extensions to it, and turn off its memory if it has one.
+To install it, open the Extensions view in VS Code with Ctrl+Shift+X, or Cmd+Shift+X on a Mac. Search for its name, and choose *Install*. Its icon then shows in the bar on the left. Click it, and sign in with your account in the browser window that opens. If the icon is not there, restart VS Code. Add no connectors, plugins, skills or extensions to it, and turn off its memory if it has one.
 
 ### uv
 
@@ -100,7 +102,7 @@ Make one folder for the data contribution, named after it, such as `nordbean_irr
 
 ![The contribution folder, nordbean_irrigation_2025, one folder per contribution, named after it. raw_data is yours, with your data and documents, read-only, and in it notes, with your answers, one file per subject. phenotheca is a copy of this repository, which nobody edits. runs is where the AI writes, one run per handover. In 2026-10-22 are conversion.py, the script from raw_data to tables, conversion-notes.md, with what was changed and what is missing, summary.md, with what the tables hold, for you to check, review.md, the review with the FAIR score, and tables, with the tables and who to credit, written by the script alone.](images/contribution.svg)
 
-1. **Open the folder in VS Code**: choose *File* → *Open Folder*, and pick the contribution folder. If VS Code asks whether you trust the authors of the files in it, say yes. A terminal you open in VS Code then starts in this folder.
+1. **Open the folder in VS Code**, as in [step 2](#vs-code). A terminal you open in VS Code then starts in this folder.
 2. **Copy this repository into the folder**, as `phenotheca`.
    - With git, run this in a terminal in VS Code:
 
@@ -133,9 +135,9 @@ Make one folder for the data contribution, named after it, such as `nordbean_irr
 
 These apply to you and to the AI.
 
-- **Add to `raw_data`; don't change or delete what is there unless the mistake is clear.** If a file outside `raw_data/notes` turns out to be wrong, add a corrected copy under a new name, or a file that says what is wrong. `conversion.py` checks every file it reads, and stops if one has changed.
-- **Everything you tell the AI, or find out yourself, goes in a file in `raw_data/notes`**, never only in a chat: a chat is gone when the session ends, while the files stay, so that the conversion can be repeated. This includes answers to questions, corrections, how things were measured, and what the AI may see. Plain text is fine. Give each file one subject, name it after that, and number its sections. When something in it changes or turns out wrong, correct that file, rather than adding one that says so: when files disagree, the AI cannot tell which is right.
-- **Only `conversion.py` writes in `tables/`.** Don't edit what is there by hand, as the edit will be lost the next time `conversion.py` runs, and nobody can tell it was made.
+- **Add to `raw_data`; don't change or delete what is there unless the mistake is clear.** If a file outside `raw_data/notes` turns out to be wrong, add a corrected copy under a new name, or a file that says what is wrong. `conversion.py` checks every file it reads, and stops if one has changed. Correcting files by hand is error-prone, and untraceable.
+- **Everything you tell the AI, or find out yourself, goes in a file in `raw_data/notes`**, never only in a chat. A chat is gone when the session ends. The files stay, so the conversion can be repeated, and the reason for each decision is kept. This includes answers to questions, corrections, how things were measured, and what the AI may see. Plain text is fine. Give each file one subject, name it after that, and number its sections. When something in it changes or turns out wrong, correct that file, rather than adding one that says so: when files disagree, the AI cannot tell which is right, and a later session may read only one of them.
+- **Only `conversion.py` writes in `tables/`.** Don't edit what is there by hand, as the edit is lost the next time `conversion.py` runs, and nothing records that it was made.
 - **Don't edit the copy of this repository.** It is the version of the format your data is converted to.
 - **One run per handover.** A run ends *stopped*, waiting for something you have to find, or *finished*. A stopped run is carried on in the same folder. A new run is only started for a new handover: corrections or more data after the last one, or a new version of the format.
 
@@ -143,7 +145,7 @@ These apply to you and to the AI.
 
 The AI works in one folder, its workspace, and sees only what is in it. Make that the contribution folder, so that it sees both `raw_data` and the copy of this repository. Don't open `raw_data` or the copy of the repository on their own, or a bigger folder such as Documents, where the AI could read other files.
 
-In VS Code, open the contribution folder, as in step 4, if it is not open already. Then open your AI tool from its icon in the bar on the left.
+Open the contribution folder in VS Code, as in [step 2](#vs-code), if it is not open already. Then open your AI tool from its icon in the bar on the left.
 
 If the tool asks whether you trust the folder, say yes. It may also ask before it runs a command or changes a file. Read what it wants to do: it should only ever write in `runs`.
 
@@ -165,15 +167,15 @@ Before it opens your data, the AI asks what it may see: everything in `raw_data`
 
 Save each answer in a file in `raw_data/notes`, as the rules of the folder say. The AI can draft the file in the chat, but you save it, after reading it and correcting what is wrong:
 
-1. In VS Code, make a new file in `raw_data/notes`, named after its subject and ending in `.md`.
+1. In VS Code, right-click `notes` in the list of files, choose *New File*, and name it after its subject, ending in `.md` or `.txt`.
 2. Copy the AI's draft into it, correct it, and save it.
 3. Make it read-only, as in [step 4](#4-set-up-the-folder).
 
 To correct a file that is already there, make it writable first, as in step 4.
 
-If you don't know an answer, try to find out, from a colleague, the person who ran the trial, a notebook or a protocol, and add what you find as a file. If nobody knows, or the data has been lost, it is noted as missing, and it lowers the FAIR score in the review.
+If you don't know an answer, try to find out, from a colleague, the person who ran the trial, a notebook or a protocol, and add what you find as a file. If nobody knows, or the data has been lost, it is noted as missing.
 
-When the AI needs something you have to find or ask for, it stops and notes what it is waiting for. Come back with the same line when you have it.
+When the AI needs something you have to find or ask for, it stops and notes what it is waiting for.
 
 You have the last word: if the AI still doubts something you confirmed, it notes the doubt and uses your answer.
 
@@ -190,15 +192,26 @@ Your tables reuse the IDs of data already published in the format, for the same 
 
 When a dataset has a new version, download it into a new folder, and keep the old one.
 
-The files of an open dataset are there for everyone. Those of a restricted dataset can only be downloaded once its owner gives you access, which you may not get. You can request it on the dataset's page, or ask its contact in datasets.md. If you cannot get the files, tell the AI, and it goes on without them.
+The files of an open dataset are there for everyone. Those of a restricted dataset can only be downloaded once its owner gives you access, which you might not get if you are not part of that project. You can request it on the dataset's page, or ask its contact in datasets.md. If you cannot get the files, tell the AI, and it goes on without them.
 
 ### Who to credit
 
-When the data is eventually published, the people behind it should be credited, and so should its funding. Each experiment also needs someone to ask about it, in the years to come. The AI asks for these details early. Save them in a file in `raw_data/notes`, like any other answer. `conversion.py` writes them into `tables/contributors.yaml`, which is handed over with the tables. Credit goes only there, not in the Description of the Experiment table.
+When the data is eventually published, the people behind it should be credited, and so should its funding. Each experiment also needs someone to ask about it, in the years to come. The AI asks for these details early. Save them in a file in `raw_data/notes`, like any other answer. You don't write `contributors.yaml` yourself. `conversion.py` writes it from your answers, into `tables/`, and it is handed over with the tables. Credit goes only there, not in the Description of the Experiment table.
 
 If the data is published, everyone in `contributors.yaml` is named as a creator of the dataset on Zenodo, in alphabetical order of family name, so that they are cited with it. Its funding is listed there too.
 
-`contributors.yaml` is written in [YAML](https://yaml.org), a plain-text format that programs read exactly, and follows this template:
+What the AI asks for:
+
+- **People:** everyone who should be credited for this data. Check with each of them that they agree to be listed with these details, if necessary.
+- **Names:** the family name and the given names apart, as the person writes them. Zenodo and citations need them apart, and no program can split a name reliably.
+- **ORCID:** the person's ORCID iD, from [orcid.org](https://orcid.org), without `https://orcid.org/` in front of it. The AI checks each one against its public record. The AI can help with this step.
+- **Affiliations:** where the person worked when the work on this data was done, not where they are now: one or more. Write each institution as [ROR](https://ror.org), the registry of research organisations, names it, and its ROR ID without `https://ror.org/` in front of it. Only institutions, not departments. The AI can look up the ROR IDs.
+- **Experiments:** the EXPIDs of the experiments, as in the Experiment table, that the person is behind, or that the grant paid for. Every experiment needs at least one person.
+- **Contact for:** the EXPIDs of the experiments the person is the contact for. A contact answers questions about the experiment and about using its data, also years from now. Every experiment needs at least one contact, and a contact for an experiment is behind it, so it is under their experiments too. Name more than one where one of them may move on, such as a student together with their supervisor.
+- **Funding:** every grant that paid for the work on this data: the funder as ROR names it, its ROR ID, and the grant's number and title. The AI can look up the ROR IDs.
+- **Say so where something does not exist:** for a person without given names, an ORCID or an affiliation, a person who is the contact for no experiment, an institution or funder without a ROR ID, a grant without a number or a title, and when there was no specific funding. The file has `none` there, and `funding: none` for no funding, so that it can be told from something forgotten.
+
+`contributors.yaml` is written in [YAML](https://yaml.org), a plain-text format that programs read exactly. Again, the AI can write this format for you with the script. It follows this template:
 
 ```yaml
 people:
@@ -221,32 +234,19 @@ funding:
       - <EXPID>
 ```
 
-How it is written:
+How it is written (mostly for the AI to read):
 
 - **`people:` and `funding:` appear once each.** Under them, each person and each grant starts with `- `. For another person or grant, repeat the lines from its `- ` down.
 - **`affiliations:`, `experiments:` and `contact_for:` are lists too**, with a line that starts with `- ` for each institution or experiment.
 - **The indentation shows what belongs to what.** Keep it as in the template, and make it with spaces, never tabs.
 - **Each value goes on the same line as its key**, after the `:` and a space. Put a value in double quotes if it holds `: ` or ` #`, or starts with a symbol. Everything after a ` #` that is not in quotes is a comment, which programs skip.
 
-What goes in it:
-
-- **People:** everyone who should be credited for this data. Check with each of them that they agree to be listed with these details.
-- **Names:** the family name and the given names apart, as the person writes them. Zenodo and citations need them apart, and no program can split a name reliably.
-- **ORCID:** the person's ORCID iD, from [orcid.org](https://orcid.org), without `https://orcid.org/` in front of it. The AI checks each one against its public record.
-- **Affiliations:** where the person worked when the work on this data was done, not where they are now: one or more. Write each institution as [ROR](https://ror.org), the registry of research organisations, names it, and its ROR ID without `https://ror.org/` in front of it. Only institutions, not departments. The AI can look up the ROR IDs.
-- **Experiments:** the EXPIDs of the experiments, as in the Experiment table, that the person is behind, or that the grant paid for. Every experiment needs at least one person.
-- **Contact for:** the EXPIDs of the experiments the person is the contact for. A contact answers questions about the experiment and about using its data, also years from now. Every experiment needs at least one contact, and a contact for an experiment is behind it, so it is under their experiments too. Name more than one where one of them may move on, such as a student together with their supervisor.
-- **Funding:** every grant that paid for the work on this data: the funder as ROR names it, its ROR ID, and the grant's number and title.
-- **Write `none` where something does not exist:** for a person without given names, an ORCID or an affiliation, a person who is the contact for no experiment, an institution or funder without a ROR ID, a grant without a number or a title, and as `funding: none` when there was no specific funding. Then it can be told from something forgotten.
-
-The validator checks `contributors.yaml` along with the tables, and says what to fix. Give it to the validator with them: in the same folder, or uploaded with them in the app.
-
 > [!NOTE]
 > **Without an AI**, your `conversion.py` writes `contributors.yaml` in the same way. With the [collection sheet](#the-collection-sheet), you write it by hand.
 
 ## 7. Make the tables
 
-The AI writes `runs/<date>/conversion.py`, which turns `raw_data` into the tables. Every decision is written in it, so that the conversion can be repeated and checked. The AI runs the script and the validator, and keeps the notes, `conversion-notes.md` in the run's folder, as it goes. You can read the notes at any time, in VS Code's [preview](#vs-code).
+The AI writes `runs/<date>/conversion.py`, which turns `raw_data` into the tables. Every decision is written in it, so that the conversion can be repeated and traced. The AI runs the script and the validator, and keeps the notes, `conversion-notes.md` in the run's folder, as it goes. You can read the notes at any time, in VS Code's [preview](#vs-code).
 
 In practice, steps 6, 7 and 8 go back and forth: making the tables raises new questions, and checking them can show something to fix.
 
@@ -261,7 +261,7 @@ In practice, steps 6, 7 and 8 go back and forth: making the tables raises new qu
 
 ## 8. Check the result
 
-The AI asks you to check `summary.md`, and says what to compare it with. `conversion.py` writes it each time it runs. It says what the tables hold: the traits and how many scores each has, the units, experiments and germplasm, the dates, and the range of each trait. Compare it with what you know. It could show a wrong number of plots, or a trait with impossible values.
+The AI asks you to check `summary.md`, and says what to compare it with. `conversion.py` writes it each time it runs. It says what the tables hold: the traits and how many scores each has, the units, experiments and germplasm, the dates, and the range of each trait. Compare it with what you know. It could show a wrong number of plots, or a trait with impossible values. This matters all the more if the AI may see only part of your data, as it cannot check the rest.
 
 The AI asks you to read `tables/contributors.yaml` too: check every name, ORCID, affiliation, grant and experiment in it.
 
@@ -275,7 +275,7 @@ Read phenotheca/docs/review-data.md and review the latest run.
 
 The review checks the work using only the files, and writes `review.md` in the run's folder: what it found, and a FAIR score from 1 to 5. [FAIR](https://www.go-fair.org/fair-principles/) stands for Findable, Accessible, Interoperable and Reusable, principles for data that others can find and use. The score says how well the dataset is described for that, and what would raise it.
 
-The review has to be done by someone other than whoever made the tables, which is why it is a fresh session. If the review found problems, or you want to raise the score, start the AI again with the line from step 5. It fixes what it can, and asks you for the rest. Then start another fresh session for a new review.
+The review has to be done by someone other than whoever made the tables, which is why it is a fresh session. If the review found fixable problems, or you want to raise the score, start the AI again with the line from step 5. It fixes what it can, and asks you for the rest. Then start another fresh session for a new review.
 
 > [!NOTE]
 > **Without an AI**, ask a colleague to review the run, following [review-data.md](review-data.md). A fresh AI session can do it too, if you may share the data with it. Fix what the review finds, and have it reviewed again.
@@ -299,7 +299,7 @@ The collection sheet is no longer the recommended way to contribute data, but it
 
 ## When something goes wrong
 
-- **`uv --version` or `git --version` says the command is not recognized, or not found.** Close VS Code, open it again, and try once more in a new terminal. If it still fails, install it again, as in [step 2](#2-install-what-you-need).
+- **`uv --version` or `git --version` says the command is not recognized, or not found.** Close VS Code, open it again, and try once more in a new terminal. If it still fails, install it again, as in [step 2](#2-install-what-you-need). Otherwise, ask the AI to work without these tools.
 - **The AI says that uv does not work.** Do the same, and then start the AI again with the line from [step 5](#5-open-the-folder-in-your-ai-tool).
 - **The AI cannot find `AI_INSTRUCTIONS.md`.** Check that VS Code has the contribution folder open, and that the copy of this repository is in it as `phenotheca`, as in [step 4](#4-set-up-the-folder).
 - **VS Code cannot save a file in `raw_data/notes`.** The file is read-only: make it writable, save it, and make it read-only again, as in step 4.
