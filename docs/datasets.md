@@ -2,14 +2,13 @@
 
 Every known dataset in the [Phenotheca format](../schema/schema.md), and where to get it.
 
-Before you make new IDs for germplasm, seed lots, traits, climate variables or features, look in the Germplasm, SeedLot, PhenotypeDescription, ClimateDescription and Features tables of these datasets, and reuse the IDs that are already there. See [Identifiers](../schema/schema.md#identifiers). For a contribution, download them as in [The known datasets](submit-data.md#the-known-datasets).
+Before you make new IDs for germplasm, seed lots, traits, climate variables or features, look in the Germplasm, SeedLot, PhenotypeDescription, ClimateDescription and Features tables of these datasets, and consider reusing the IDs that are already there. See [Identifiers](../schema/schema.md#identifiers). For a contribution, download them as in [The known datasets](submit-data.md#the-known-datasets).
 
 The datasets are on [Zenodo](https://zenodo.org). Some are open to everyone. Others belong to ongoing projects and are restricted: their page and DOI are public, but their files are only for people the owner gives access, on request from the record's page or through a share link.
 
 | Dataset | DOI | Access | Schema version | Status | Contact |
 |---|---|---|---|---|---|
-
-No datasets are listed yet.
+| Phenotheca public dataset | [10.5281/zenodo.24399080](https://doi.org/10.5281/zenodo.24399080) | open | 1.0 | ongoing | [Troels Wisén Mouritzen](https://orcid.org/0000-0003-0558-1425) |
 
 ## Adding a dataset
 
