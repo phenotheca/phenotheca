@@ -23,12 +23,13 @@ NOTE = "written from schema.yaml by schema/schema_md.py"
 
 # How schema.md names each column type, as in its section on data types
 TYPE_NAMES = {"id": "ID", "text": "Text", "long_text": "Long text", "list": "List", "integer": "Integer",
-              "number": "Number", "date": "Date", "coordinates": "Coordinates", "features": "Feature list"}
+              "number": "Number", "date": "Date", "coordinates": "Coordinates", "doi": "DOI",
+              "institute": "Institute code", "features": "Feature list"}
 # What follows the description of a column of these types
 SEE = {"long_text": "See [Free text](#free-text).",
        "features": "See [Features cells](#features-cells-hold-several-values)."}
 # Types whose examples are shown as code, as they are written exactly so. Examples of text are shown as text.
-CODE_TYPES = {"id", "integer", "number", "date", "coordinates", "features"}
+CODE_TYPES = {"id", "integer", "number", "date", "coordinates", "doi", "institute", "features"}
 
 
 def markdown_table(rows: list[list[str]]) -> str:
@@ -45,8 +46,8 @@ def link(table: str) -> str:
 
 def tables_table(schema: Schema) -> str:
     """The tables at a glance."""
-    return markdown_table([["Table", "ID column", "One row is", "Filled in", "Needed"]] + [
-        [link(table.name), table.id_column, table.one_row_is, table.filled_in, table.needed]
+    return markdown_table([["Table", "ID column", "One row is", "Needed"]] + [
+        [link(table.name), table.id_column, table.one_row_is, table.needed]
         for table in schema.tables.values()])
 
 

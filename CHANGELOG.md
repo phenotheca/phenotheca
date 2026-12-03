@@ -11,6 +11,11 @@ Versions have two numbers, such as 1.2. The first goes up when existing data may
 
 Fixes to the validator, and rewording that leaves the meaning as it is, are not new versions: the diagram keeps a drawing of every version for good, and these would only add copies of the drawing before them.
 
+## 2.0 – 2026-12-03
+
+- **Germplasm** has three new columns, InstituteCode, AccessionNumber and DOI.
+- **ExperimentIntervention** has a new required column, Factor, and one row for each unit and factor, so UNID is no longer unique there.
+
 ## 1.0 – 2026-11-12
 
 The first version.

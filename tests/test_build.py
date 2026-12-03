@@ -15,8 +15,9 @@ import pytest
 
 import build
 from helpers import COMMIT, GREENHOUSE, ROOT, SCHEMA, SCORE, TRIAL, Dataset, Merge
+from schema_md import TYPE_NAMES
 import validation
-from validation import CONTRIBUTORS_FILE, ValidationError
+from validation import CONTRIBUTORS_FILE, TYPE_HINTS, ValidationError
 
 CONCEPT = "10.5281/zenodo.100"
 FIRST = build.Release("2026-11-01", "10.5281/zenodo.101", CONCEPT)
@@ -64,7 +65,7 @@ def compared(merge: Merge) -> str:
 
 def test_preview_of_the_first_version(merge):
     assert merge.run().lines == [
-        f"Built version 1 of Nordbean test dataset, in schema version 1.0: {merge.files / 'README.md'}.",
+        f"Built version 1 of Nordbean test dataset, in schema version {SCHEMA.version}: {merge.files / 'README.md'}.",
         "It is the first version.",
         "It is a preview: the date and DOI of the version are set when publish.py uploads it.",
     ]
@@ -136,7 +137,7 @@ def test_every_place_in_the_template_is_filled_in(merge):
     assert "<!--" not in readme
     assert readme.endswith(f"[https://github.com/phenotheca/phenotheca]"
                            f"(https://github.com/phenotheca/phenotheca/tree/{COMMIT}).\n")
-    assert "[diagram](https://phenotheca.github.io/phenotheca/diagram/#1.0)" in readme
+    assert f"[diagram](https://phenotheca.github.io/phenotheca/diagram/#{SCHEMA.version})" in readme
 
 
 def test_at_a_glance(merge):
@@ -223,6 +224,9 @@ def test_files_links_and_tables(merge):
         for column in table.columns:
             assert f"\n| {column} | " in tables.split(f"### {name}\n")[1].split("\n### ")[0], (name, column)
     assert "`ExperimentalUnit.csv`: one row is a unit in an experiment: a field plot, a pot, a sample, …\n" in tables
+    values = merge.section("How values are written")
+    for kind, name in TYPE_NAMES.items():
+        assert f"\n| {name} | {TYPE_HINTS[kind]}" in values, kind
     assert "| UNID | ID | No | [ExperimentalUnit](#experimentalunit) | Unit the measurement belongs to. **Empty or " \
            "missing means all units in the experiment.** |" in tables
     assert "| Features | Feature list | No | [Features](#features) | Features of this score. See " \
@@ -385,8 +389,8 @@ def test_quick_start_in_python(merge, tmp_path, monkeypatch):
     assert [len(found["scores"]), len(found["unit_features"]), len(found["climate_per_unit"])] == \
         expected_counts(merge)
     assert list(found["scores"].columns) == ["PHID", "UNID", "PDID", "Date", "Score", "PhenotypeDescription", "Unit",
-                                             "EXPID", "SLID", "Block", "GPID", "Name", "Intervention"]
-    assert found["scores"]["Intervention"].notna().sum() == 8
+                                             "EXPID", "SLID", "Block", "GPID", "Name", "WaterRegime"]
+    assert found["scores"]["WaterRegime"].notna().sum() == 8
     assert list(found["unit_features"].columns) == ["UNID", "FTID", "Value"]
 
 
@@ -399,7 +403,7 @@ def test_quick_start_in_r(merge, tmp_path):
     merge.run()
     script = tmp_path / "quick_start.R"
     script.write_text(quick_start("r") + "\ncat(nrow(scores), nrow(unit_features), nrow(climate_per_unit), "
-                                         "sum(!is.na(scores$Intervention)), '\\n')\n", encoding="utf-8")
+                                         "sum(!is.na(scores$WaterRegime)), '\\n')\n", encoding="utf-8")
     result = subprocess.run([rscript, str(script)], cwd=downloaded(merge, tmp_path / "downloaded"),
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
@@ -589,8 +593,8 @@ def test_a_new_version_of_the_format(tmp_path):
     second = second_merge(tmp_path)
     second.run()
     assert compared(second).split("\n\n")[1:] == [
-        "The format changed from version 0.9 to version 1.0. The [diagram]"
-        "(https://phenotheca.github.io/phenotheca/diagram/#1.0) shows each version: choose one in its "
+        f"The format changed from version 0.9 to version {SCHEMA.version}. The [diagram]"
+        f"(https://phenotheca.github.io/phenotheca/diagram/#{SCHEMA.version}) shows each version: choose one in its "
         "menu.",
         "| Table | Added | Changed | Renamed | Removed |\n|---|---|---|---|---|\n| Germplasm | 0 | 0 | 0 | 0 |",
         "- **Germplasm.** New columns: Maintaining. Columns no longer in the format: Pedigree.",
@@ -611,7 +615,7 @@ def test_the_versions_are_written_as_read(merge):
                       "date": "2026-11-01", "format": SCHEMA.version}]}
     assert merge.zenodo.read_text(encoding="utf-8").endswith(
         "doi: 10.5281/zenodo.100\nversions:\n  - version: 1\n    folder: '2026-11-20'\n    id: '101'\n"
-        "    doi: 10.5281/zenodo.101\n    date: '2026-11-01'\n    format: '1.0'\n")
+        f"    doi: 10.5281/zenodo.101\n    date: '2026-11-01'\n    format: '{SCHEMA.version}'\n")
     dataset = build.read_dataset(merge.dataset)
     assert dataset.doi == CONCEPT
     assert dataset.versions == [build.Version(1, merge.folder.name, "101", "10.5281/zenodo.101", "2026-11-01",
@@ -863,7 +867,7 @@ def test_building_in_another_folder(tmp_path):
     first = published(tmp_path)
     readme = first.readme()
     assert first.run(out=tmp_path / "check").lines == [
-        f"Built version 1 of Nordbean test dataset, in schema version 1.0: {tmp_path / 'check' / 'README.md'}.",
+        f"Built version 1 of Nordbean test dataset, in schema version {SCHEMA.version}: {tmp_path / 'check' / 'README.md'}.",
         "It is the first version.",
         "It is a preview: the date and DOI of the version are set when publish.py uploads it.",
     ]

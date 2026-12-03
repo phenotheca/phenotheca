@@ -17,7 +17,8 @@ from openpyxl.utils import get_column_letter
 import collection_sheet
 import schema_md
 from helpers import BLANK_SHEET, ROOT, SCHEMA, VALID
-from validation import READ_ME_SHEET, SCHEMA_FILE, TYPE_PROBLEMS, cell_text, help_text, load_schema, same_version
+from validation import (COLUMN_TYPES, READ_ME_SHEET, SCHEMA_FILE, TYPE_HINTS, TYPE_PROBLEMS, cell_text, help_text,
+                        load_schema, same_version)
 
 TEXT_HINT = "Letters, the digits 0-9, spaces and the symbols of a US keyboard except ; and =."
 LONG_TEXT_HINT = "Letters, the digits 0-9, spaces, line breaks and the symbols of a US keyboard except ; and =."
@@ -157,26 +158,46 @@ def test_read_me_sheet_links_to_the_diagram_of_its_version():
 @pytest.mark.parametrize("table, column, text", [
     ("Germplasm", "GPID", "Required, unique. Germplasm ID. Only the letters a-z and A-Z, the digits 0-9 and _, "
                           "starting with a letter. Example: vandrel"),
-    ("Germplasm", "Name", f"Optional. Name of the variety or line. {TEXT_HINT} Example: Vandrel"),
-    ("Germplasm", "AlternativeName", "Optional. Other names for the variety. Values separated by ;, with no spaces "
+    ("Germplasm", "Name", f"Optional. Name of the germplasm. {TEXT_HINT} Example: Vandrel"),
+    ("Germplasm", "AlternativeName", "Optional. Other names for the germplasm. Values separated by ;, with no spaces "
                                      "around it. Example: NB 117"),
     ("SeedLot", "GPID", "Required. Germplasm the seed is of. A GPID from Germplasm. Example: vandrel"),
     ("Climate", "UNID", "Optional. Unit the measurement belongs to. Empty or missing means all units in the "
                         "experiment. A UNID from ExperimentalUnit. Example: nordbean_irrigation_northfield_2025_plot101"),
-    ("Phenotype", "Score", "Required. The score. A number, with . as the decimal mark. Example: 94"),
+    ("Phenotype", "Score", "Required. The score. A number, with . as the decimal mark and no thousands separators. "
+                           "Example: 94"),
+    ("Phenotype", "Date", "Optional. Date of scoring. A date, written YYYY-MM-DD. Or a date that Excel recognises as "
+                          "one. Example: 2025-06-30"),
+    ("Germplasm", "DOI", "Optional. DOI of the accession. A DOI alone, such as 10.18730/19TY0, without "
+                         "https://doi.org/ in front of it. Example: 10.5555/NBG2045"),
     ("Features", "Type", "Optional. Kind of value, in lower case: c for text, i for whole numbers, d for real "
                          f"numbers. Empty means c. {TEXT_HINT} Example: c"),
     ("PhenotypeDescription", "DescriptionOfMethod", "Required. What is measured, on which part of the plant, at "
                                                     "which growth stage, with what, on how many plants and how they are "
                                                     "chosen, how the score is calculated, and what every code means. "
                                                     f"{LONG_TEXT_HINT}"),
-], ids=["ID", "text", "list", "link", "bold", "number", "code", "long text without an example"])
+], ids=["ID", "text", "list", "link", "bold", "number", "date", "doi", "code", "long text without an example"])
 def test_help_text(table, column, text):
     """
     Whether the column is required, its description without `code` and **bold** marks, a hint for its type, and
     its example if it has one.
     """
     assert help_text(SCHEMA.tables[table].columns[column], SCHEMA) == text
+
+
+def test_every_type_is_named_and_described():
+    """
+    Each type has a name, in schema.md and the diagram, and a hint, which the collection sheet and the README of
+    each dataset give. schema.md's section on data types lists each one too, as it is written by hand.
+    """
+    assert set(TYPE_HINTS) == COLUMN_TYPES
+    assert set(schema_md.TYPE_NAMES) == COLUMN_TYPES
+    diagram = (ROOT / "schema" / "diagram.html").read_text(encoding="utf-8")
+    names = re.search(r"const TYPE_NAMES = \{(.*?)\};", diagram, re.DOTALL).group(1)
+    assert set(re.findall(r"(\w+):", names)) == COLUMN_TYPES
+    data_types = schema_md_text().split("### Data types\n")[1].split("\n### ")[0]
+    for name in schema_md.TYPE_NAMES.values():
+        assert f"\n| {name} | " in data_types, name
 
 
 def test_examples_are_valid_values():

@@ -95,7 +95,7 @@ def test_row_with_too_many_cells(dataset, delimiter, word):
     rows = dataset.read("Germplasm")
     rows[2].append("extra")
     dataset.write("Germplasm", rows, delimiter=delimiter)
-    fails(dataset.files(), f"Germplasm.csv, row 3 has 9 cells, but row 1 has 8. Put quotes around any value with "
+    fails(dataset.files(), f"Germplasm.csv, row 3 has 12 cells, but row 1 has 11. Put quotes around any value with "
                            f"{word} in it, or add the missing column names to row 1.")
 
 
@@ -104,7 +104,7 @@ def test_row_with_too_few_cells(dataset, delimiter, word):
     rows = dataset.read("Germplasm")
     rows[2].pop()
     dataset.write("Germplasm", rows, delimiter=delimiter)
-    fails(dataset.files(), f"Germplasm.csv, row 3 has 7 cells, but row 1 has 8. Each row needs a cell for every "
+    fails(dataset.files(), f"Germplasm.csv, row 3 has 10 cells, but row 1 has 11. Each row needs a cell for every "
                            f"column, with {word} between the cells even when they are empty.")
 
 
@@ -220,7 +220,7 @@ def test_required_table_missing(dataset, table):
     fails(dataset.files(), f"The {table} table is missing. Add {table}.csv, or the sheet '{table}' to the workbook.")
 
 
-@pytest.mark.parametrize("rows", [[], [["NA"] * 8, [""] * 8]], ids=["header only", "only missing values"])
+@pytest.mark.parametrize("rows", [[], [["NA"] * 11, [""] * 11]], ids=["header only", "only missing values"])
 def test_required_table_without_rows(dataset, rows):
     dataset.write("Germplasm", dataset.read("Germplasm")[:1] + rows)
     fails(dataset.files(), "Germplasm.csv has no rows, but Germplasm needs at least one.")
@@ -242,7 +242,7 @@ def test_row_without_values_with_rows_after_it(dataset, tmp_path, row):
 
 def test_values_in_a_column_without_a_name(dataset):
     dataset.add_column("Germplasm", "", ("x",))
-    fails(dataset.files(), "Germplasm.csv, column 9 has values but no column name in row 1. "
+    fails(dataset.files(), "Germplasm.csv, column 12 has values but no column name in row 1. "
                            "Add the column name, or delete the column.")
 
 
@@ -252,7 +252,7 @@ def test_values_in_a_column_without_a_name(dataset):
     ("SPECIES", "Did you mean 'Species'?"),
     ("species", "Did you mean 'Species'?"),
     ("Yield", "The columns of Germplasm are: GPID, Name, AlternativeName, Species, Donor, GeographicOrigin, "
-              "Maintaining, Comments."),
+              "Maintaining, InstituteCode, AccessionNumber, DOI, Comments."),
 ])
 def test_unknown_column(dataset, name, hint):
     dataset.rename_column("Germplasm", "Species", name)
@@ -266,7 +266,7 @@ def test_column_twice(dataset, name):
 
 
 @pytest.mark.parametrize("table, column", [("Germplasm", "GPID"), ("Phenotype", "Score"),
-                                           ("PhenotypeDescription", "Unit")])
+                                           ("PhenotypeDescription", "Unit"), ("ExperimentIntervention", "Factor")])
 def test_required_column_missing(dataset, table, column):
     dataset.drop_column(table, column)
     fails(dataset.files(), f"{table}.csv: the column '{column}' is missing. It is required in {table}.")
@@ -457,6 +457,35 @@ def test_not_coordinates(dataset, value, hint):
                            f"latitude;longitude in decimal degrees, e.g. 56.170308;10.207013.{hint}")
 
 
+@pytest.mark.parametrize("value, problem", [
+    ("https://doi.org/10.18730/19TY0", "'https://doi.org/10.18730/19TY0' has 'https://doi.org/' in front of the DOI. "
+                                       "Write the DOI alone: 10.18730/19TY0"),
+    ("http://dx.doi.org/10.18730/19TY0", "'http://dx.doi.org/10.18730/19TY0' has 'http://dx.doi.org/' in front of "
+                                         "the DOI. Write the DOI alone: 10.18730/19TY0"),
+    ("doi:10.18730/19TY0", "'doi:10.18730/19TY0' has 'doi:' in front of the DOI. Write the DOI alone: 10.18730/19TY0"),
+    (" 10.18730/19TY0", "' 10.18730/19TY0' has spaces before or after it. Remove them."),
+    ("CGN13487", "'CGN13487' is not a DOI, which starts with 10., a number and a '/', such as 10.18730/19TY0."),
+    ("10.18730 19TY0", "'10.18730 19TY0' is not a DOI, which starts with 10., a number and a '/', such as "
+                       "10.18730/19TY0."),
+])
+def test_not_a_doi(dataset, value, problem):
+    dataset.set("Germplasm", "ostrin", "DOI", value)
+    fails(dataset.files(), f"{dataset.where('Germplasm', 'ostrin', 'DOI')}: {problem}")
+
+
+@pytest.mark.parametrize("value, problem", [
+    ("nld037", "'nld037' is not written as the code is. Write it as NLD037"),
+    ("NLD037 ", "'NLD037 ' is not written as the code is. Write it as NLD037"),
+    ("CGN", "'CGN' is not an FAO WIEWS institute code, which is three capital letters for the country, then a number, "
+            "such as NLD037. The name of the genebank goes in Maintaining."),
+    ("NLD-037", "'NLD-037' is not an FAO WIEWS institute code, which is three capital letters for the country, then a "
+                "number, such as NLD037. The name of the genebank goes in Maintaining."),
+])
+def test_not_an_institute_code(dataset, value, problem):
+    dataset.set("Germplasm", "ostrin", "InstituteCode", value)
+    fails(dataset.files(), f"{dataset.where('Germplasm', 'ostrin', 'InstituteCode')}: {problem}")
+
+
 @pytest.mark.parametrize("value", ["91;9.55204", "-90.5;9.55204", "56.09125;181", "56.09125;-180.1"])
 def test_coordinates_out_of_range(dataset, value):
     dataset.set("Experiment", TRIAL, "GPSCoordinates", value)
@@ -474,11 +503,11 @@ def test_id_twice(dataset, gpid, problem):
     fails(dataset.files(), f"Germplasm.csv, row 5, column GPID: {problem}")
 
 
-def test_unit_with_two_interventions(dataset):
+def test_unit_with_two_rows_for_a_factor(dataset):
     iid = f"{TRIAL}_002"
     dataset.set("ExperimentIntervention", iid, "UNID", UNIT)
-    fails(dataset.files(), f"{dataset.where('ExperimentIntervention', iid, 'UNID')}: '{UNIT}' is also in row 2. "
-                           "Each UNID has to be unique.")
+    fails(dataset.files(), f"{dataset.where('ExperimentIntervention', iid, 'UNID')}: unit '{UNIT}' has a row for "
+                           "factor 'WaterRegime' already, in row 2. Each unit has one row for each factor.")
 
 
 @pytest.mark.parametrize("rows, more", [
@@ -628,9 +657,20 @@ def test_climate_unit_of_another_experiment(dataset):
 def test_unit_without_an_intervention(dataset):
     unit = f"{TRIAL}_plot204"
     dataset.delete_row("ExperimentIntervention", f"{TRIAL}_008")
-    fails(dataset.files(), f"{dataset.where('ExperimentalUnit', unit, 'UNID')}: unit '{unit}' has no row in "
-                           f"ExperimentIntervention.csv, but other units in experiment '{TRIAL}' do. In experiments "
-                           "with interventions, every unit needs one row, control units included.")
+    fails(dataset.files(), f"{dataset.where('ExperimentalUnit', unit, 'UNID')}: unit '{unit}' has no row for factor "
+                           f"'WaterRegime' in ExperimentIntervention.csv, but other units in experiment '{TRIAL}' do. In "
+                           "experiments with interventions, every unit needs a row for each factor, control units "
+                           "included.")
+
+
+def test_unit_without_a_row_for_a_second_factor(dataset):
+    dataset.add_row("ExperimentIntervention", IID=f"{TRIAL}_101", UNID=UNIT, Factor="Inoculation",
+                    Intervention="Inoculated", Description="Seeds inoculated with rhizobia, or not.")
+    unit = f"{TRIAL}_plot102"
+    fails(dataset.files(), f"{dataset.where('ExperimentalUnit', unit, 'UNID')}: unit '{unit}' has no row for factor "
+                           f"'Inoculation' in ExperimentIntervention.csv, but other units in experiment '{TRIAL}' do. "
+                           "In experiments with interventions, every unit needs a row for each factor, control units "
+                           "included. (6 more rows in this column have the same problem.)")
 
 
 def test_experiment_without_units(dataset):

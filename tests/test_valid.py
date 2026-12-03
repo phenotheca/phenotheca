@@ -15,7 +15,7 @@ def test_csv_files_pass(dataset):
     checked, notices = check(dataset.files())
     assert notices == []
     assert summary(checked, SCHEMA) == [
-        "Validation successful! All 11 tables pass schema version 1.0.",
+        "Validation successful! All 11 tables pass schema version 2.0.",
         "Germplasm: 3 rows, from Germplasm.csv",
         "SeedLot: 4 rows, from SeedLot.csv",
         "Experiment: 2 rows, from Experiment.csv",
@@ -59,7 +59,7 @@ def test_missing_values_become_empty_cells(dataset, value):
     dataset.set("Germplasm", "ostrin", "Comments", value)
     tables, _ = passes(dataset.files())
     assert tables["Germplasm"].missing["Comments"].iat[1]
-    assert tables["Germplasm"].to_csv().splitlines()[2] == "ostrin,Ostrin,,Vicia faba,,Egypt,Nordbean genebank,"
+    assert tables["Germplasm"].to_csv().splitlines()[2] == "ostrin,Ostrin,,Vicia faba,,Egypt,Nordbean genebank,XNB001,NBG 2045,10.5555/NBG2045,"
 
 
 # ---------------------------------------------------------------- Collection sheet
@@ -331,6 +331,17 @@ def test_accepted_values(dataset, table, rid, column, value):
     passes(dataset.files())
 
 
+@pytest.mark.parametrize("column, value", [
+    ("DOI", "10.18730/19TY0"),
+    ("DOI", "10.1000/abc-1.2_(3)"),
+    ("InstituteCode", "NLD037"),
+    ("InstituteCode", "USA1001"),
+])
+def test_genebank_accession(dataset, column, value):
+    dataset.set("Germplasm", "ostrin", column, value)
+    passes(dataset.files())
+
+
 def test_feature_without_a_vocabulary_takes_any_value_of_its_type(dataset):
     dataset.set("Features", "soil_type", "Vocabulary", "")
     dataset.set("ExperimentalUnit", UNIT, "Features", "soil_type=peat")
@@ -366,6 +377,17 @@ def test_whole_number_feature_within_its_range(dataset, vocabulary, value):
     dataset.set("Features", "plant_count", "Vocabulary", vocabulary)
     dataset.set("ExperimentalUnit", UNIT, "Features", f"plant_count={value}")
     passes(dataset.files())
+
+
+def test_two_factors(dataset):
+    """Each unit has a row for each factor of its experiment, so a UNID can be in several rows."""
+    header, *rows = dataset.read("ExperimentIntervention")
+    for i, row in enumerate(rows, start=1):
+        values = dict(zip(header, row))
+        dataset.add_row("ExperimentIntervention", IID=f"{TRIAL}_{100 + i}", UNID=values["UNID"], Factor="Inoculation",
+                        Intervention="Inoculated" if i % 2 else "NotInoculated", Description=values["Description"])
+    tables, _ = passes(dataset.files())
+    assert len(tables["ExperimentIntervention"].data) == 2 * len(rows)
 
 
 def test_feature_type_given_as_a_missing_value_means_text(dataset):

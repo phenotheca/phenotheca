@@ -38,7 +38,8 @@ if not SCHEMA_FILE.exists():
 # The package versions that the tests and the browser app run with
 REQUIREMENTS_FILE = HERE / "requirements.txt"
 
-COLUMN_TYPES = {"id", "text", "long_text", "list", "integer", "number", "date", "coordinates", "features"}
+COLUMN_TYPES = {"id", "text", "long_text", "list", "integer", "number", "date", "coordinates", "doi", "institute",
+                "features"}
 # Feature types, in lower case: c = text, i = whole number, d = real number. An empty Type means c.
 FEATURE_TYPES = ("c", "i", "d")
 
@@ -52,6 +53,12 @@ COORDINATES = re.compile(rf"{DECIMAL};{DECIMAL}")
 RANGE = re.compile(rf"({NUMBER.pattern})?\.\.({NUMBER.pattern})?")
 # A number with one ',' that could be a decimal mark or separate thousands, such as 1,234
 THOUSANDS = re.compile(r"-?[1-9][0-9]{0,2},[0-9]{3}")
+# A DOI: 10., the number of its registrant, a '/' and the rest
+DOI = re.compile(r"10\.[0-9]{4,9}/\S+")
+# A link to a DOI, or doi: in front of it
+DOI_PREFIX = re.compile(r"(https?://)?(dx\.)?doi\.org/|doi: ?", re.IGNORECASE)
+# An FAO WIEWS institute code: the three letters of the country, as in ISO 3166, and a number
+INSTITUTE = re.compile(r"[A-Z]{3}[0-9]+")
 ID = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 ID_CHARACTER = re.compile(r"[A-Za-z0-9_]")
 # Besides letters, with their accents, the digits 0-9 and spaces, text can hold the symbols of a US keyboard (ASCII),
@@ -174,18 +181,24 @@ READ_ME_SHEET = "READ ME 1st"
 READ_ME_TITLE = "Collection sheet for the Phenotheca format, schema version {version}"
 SHEET_VERSION = re.compile(r"schema version (\S+)")
 
-# What row 2 of the collection sheet says about each type of column, after the column's description
+# How a value of each type is written. Row 2 of the collection sheet says it after the column's description, and the
+# README of each dataset lists it for each type.
 TYPE_HINTS = {
     "id": "Only the letters a-z and A-Z, the digits 0-9 and _, starting with a letter.",
     "text": "Letters, the digits 0-9, spaces and the symbols of a US keyboard except ; and =.",
     "long_text": "Letters, the digits 0-9, spaces, line breaks and the symbols of a US keyboard except ; and =.",
     "list": "Values separated by ;, with no spaces around it.",
     "integer": "A whole number.",
-    "number": "A number, with . as the decimal mark.",
-    "date": "A date, written YYYY-MM-DD, or a date that Excel recognises as one.",
-    "coordinates": "latitude;longitude in decimal degrees, without spaces.",
+    "number": "A number, with . as the decimal mark and no thousands separators.",
+    "date": "A date, written YYYY-MM-DD.",
+    "coordinates": ("latitude;longitude in decimal degrees (WGS 84), without spaces. Southern latitudes and western "
+                    "longitudes are negative."),
+    "doi": "A DOI alone, such as 10.18730/19TY0, without https://doi.org/ in front of it.",
+    "institute": "An FAO WIEWS institute code, three capital letters for the country and a number, such as NLD037.",
     "features": "FTID1=value1;FTID2=value2, with FTIDs from Features, and no spaces around = or ;.",
 }
+# What row 2 of the collection sheet adds after the hint of a type, as the sheet takes more than the files
+SHEET_HINTS = {"date": "Or a date that Excel recognises as one."}
 
 
 def plain(text: str) -> str:
@@ -204,7 +217,7 @@ def help_text(column: Column, schema: Schema) -> str:
     if column.links_to:
         hint = f"A {schema.tables[column.links_to].id_column} from {column.links_to}."
     else:
-        hint = TYPE_HINTS.get(column.type, "")
+        hint = " ".join(part for part in (TYPE_HINTS[column.type], SHEET_HINTS.get(column.type)) if part)
     # Without a full stop after it, which could be taken as part of the value
     example = f"Example: {column.example}" if column.example else ""
     return " ".join(part for part in (help_start(column), hint, example) if part)
@@ -616,6 +629,29 @@ def coordinates_problem(value: str) -> str | None:
     return f"'{value}' is not written latitude;longitude in decimal degrees, e.g. 56.170308;10.207013.{hint}"
 
 
+def doi_problem(value: str) -> str | None:
+    """What is wrong with a DOI, or None if nothing is. A link to it, or doi: in front of it, gets the fix."""
+    if DOI.fullmatch(value):
+        return text_problem(value, subject=f"'{value}'")
+    if DOI.fullmatch(value.strip()):
+        return f"'{value}' has spaces before or after it. Remove them."
+    prefix = DOI_PREFIX.match(value.strip())
+    if prefix and DOI.fullmatch(value.strip()[prefix.end():]):
+        return f"'{value}' has '{prefix.group()}' in front of the DOI. Write the DOI alone: {value.strip()[prefix.end():]}"
+    return f"'{value}' is not a DOI, which starts with 10., a number and a '/', such as 10.18730/19TY0."
+
+
+def institute_problem(value: str) -> str | None:
+    """What is wrong with an FAO WIEWS institute code, or None if nothing is."""
+    if INSTITUTE.fullmatch(value):
+        return None
+    fix = value.strip().upper()
+    if INSTITUTE.fullmatch(fix):
+        return f"'{value}' is not written as the code is. Write it as {fix}"
+    return (f"'{value}' is not an FAO WIEWS institute code, which is three capital letters for the country, then a "
+            "number, such as NLD037. The name of the genebank goes in Maintaining.")
+
+
 def windows_bytes(text: str) -> bytes | None:
     """
     The bytes that text would have been read from as Windows text, or None if it could not have been. A byte that
@@ -741,6 +777,8 @@ TYPE_PROBLEMS: dict[str, Callable[[str], str | None]] = {
     "number": number_problem,
     "date": date_problem,
     "coordinates": coordinates_problem,
+    "doi": doi_problem,
+    "institute": institute_problem,
 }
 
 
@@ -925,23 +963,42 @@ def climate_unit_in_experiment(tables: dict[str, Table]) -> None:
         "units in the experiment."))
 
 
-def one_intervention_per_unit(tables: dict[str, Table]) -> None:
+def one_level_per_unit_and_factor(tables: dict[str, Table]) -> None:
     """
-    In an experiment with interventions, every unit has a row in ExperimentIntervention.
-    That it has no more than one is checked by UNID being unique there.
+    In an experiment with interventions, every unit has one row in ExperimentIntervention for each factor of the
+    experiment, control units included.
     """
     interventions = tables.get("ExperimentIntervention")
     if interventions is None:
         return
     units = tables["ExperimentalUnit"]
     unit_experiment = dict(zip(units.data["UNID"], units.data["EXPID"]))
-    with_row = set(interventions.values("UNID"))
-    experiments = {unit_experiment[unid] for unid in with_row}
-    lacking = units.data["EXPID"].isin(experiments) & ~units.data["UNID"].isin(with_row)
-    fail_first(units, "UNID", lacking, lambda i: (
-        f"unit '{units.data['UNID'].iat[i]}' has no row in {interventions.source}, but other units in "
-        f"experiment '{units.data['EXPID'].iat[i]}' do. In experiments with interventions, every unit needs "
-        "one row, control units included."))
+    unids = interventions.data["UNID"]
+    factors = interventions.data["Factor"]
+
+    # No more than one row for each unit and factor
+    seen: dict[tuple[str, str], int] = {}
+    earlier = []  # for each row, the earlier row of the same unit and factor, or None
+    for i, key in enumerate(zip(unids, factors)):
+        earlier.append(seen.get(key))
+        seen.setdefault(key, i)
+    fail_first(interventions, "UNID", pd.Series([row is not None for row in earlier], dtype=bool), lambda i: (
+        f"unit '{unids.iat[i]}' has a row for factor '{factors.iat[i]}' already, in row "
+        f"{interventions.row_numbers[earlier[i]]}. Each unit has one row for each factor."))
+
+    # A row for each factor of the experiment, for every unit in it
+    experiment_factors: dict[str, dict[str, None]] = {}  # the factors of each experiment, in the order they appear
+    unit_factors: dict[str, set[str]] = {}
+    for unid, factor in zip(unids, factors):
+        experiment_factors.setdefault(unit_experiment[unid], {})[factor] = None
+        unit_factors.setdefault(unid, set()).add(factor)
+    lacking = [next((factor for factor in experiment_factors.get(expid, {})
+                     if factor not in unit_factors.get(unid, set())), None)
+               for unid, expid in zip(units.data["UNID"], units.data["EXPID"])]
+    fail_first(units, "UNID", pd.Series([factor is not None for factor in lacking], dtype=bool), lambda i: (
+        f"unit '{units.data['UNID'].iat[i]}' has no row for factor '{lacking[i]}' in {interventions.source}, but "
+        f"other units in experiment '{units.data['EXPID'].iat[i]}' do. In experiments with interventions, every "
+        "unit needs a row for each factor, control units included."))
 
 
 def every_experiment_has_a_unit(tables: dict[str, Table]) -> None:
@@ -1062,7 +1119,9 @@ def seed_lot_harvested_before_scoring(tables: dict[str, Table]) -> None:
 
 RULES: dict[str, Callable[[dict[str, Table]], None]] = {
     "climate_unit_in_experiment": climate_unit_in_experiment,
-    "one_intervention_per_unit": one_intervention_per_unit,
+    "one_level_per_unit_and_factor": one_level_per_unit_and_factor,
+    # Its name in version 1.0, which the diagram reads from the history
+    "one_intervention_per_unit": one_level_per_unit_and_factor,
     "every_experiment_has_a_unit": every_experiment_has_a_unit,
     "no_seed_lot_descends_from_itself": no_seed_lot_descends_from_itself,
     "parent_seed_lot_harvested_first": parent_seed_lot_harvested_first,

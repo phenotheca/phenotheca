@@ -4,7 +4,7 @@
 # .githooks/ writes the tables in schema.md, with schema/schema_md.py, into every commit.
 
 # The version of the format, major.minor, in quotes so that 1.10 stays 1.10. See CHANGELOG.md.
-version: "1.0"
+version: "2.0"
 
 # Cell values that mean "no value", besides an empty cell. Compared ignoring case and surrounding spaces.
 missing_values: ["NULL", "NA", "N/A", "None", "Not applicable"]
@@ -17,6 +17,8 @@ missing_values: ["NULL", "NA", "N/A", "None", "Not applicable"]
 #   integer      whole number
 #   number       real number, with "." as the decimal mark
 #   date         YYYY-MM-DD, not in the future
+#   doi          a DOI alone, 10. and a number, then / and the rest, without https://doi.org/ in front of it
+#   institute    an FAO WIEWS institute code: three capital letters for the country, then a number
 #   coordinates  latitude;longitude in decimal degrees, without spaces
 #   features     FTID1=value1;FTID2=value2, with FTIDs from the Features table
 #
@@ -35,7 +37,7 @@ tables:
   Germplasm:
     code: GP
     required: true
-    one_row_is: a variety, line or other genetically distinct plant material
+    one_row_is: a variety, line, landrace or other genetically distinct plant material
     filled_in: before
     columns:
       GPID:
@@ -46,32 +48,45 @@ tables:
         example: vandrel
       Name:
         type: text
-        description: Name of the variety or line.
+        description: Name of the germplasm.
         example: Vandrel
       AlternativeName:
         type: list
-        description: Other names for the variety.
+        description: Other names for the germplasm.
         example: NB 117
       Species:
         type: text
-        description: Species of the variety.
+        description: Species of the germplasm.
         example: Vicia faba
       Donor:
         type: text
-        description: Donor or parent of the variety.
+        description: Who the germplasm was received from, such as a breeder or another genebank.
         example: Nordbean breeding programme
       GeographicOrigin:
         type: text
-        description: Geographic origin of the variety.
+        description: Geographic origin of the germplasm.
         example: Denmark
       Maintaining:
         type: text
-        description: Who maintains the variety, such as a breeder or genebank.
+        description: Who maintains the germplasm, such as a breeder or genebank.
         example: Nordbean breeding programme
+      InstituteCode:
+        type: institute
+        description: Genebank that holds the germplasm, by its FAO WIEWS code.
+        example: XNB001
+      AccessionNumber:
+        type: text
+        description: Accession number of the germplasm in that genebank.
+        example: NBG 2045
+      DOI:
+        type: doi
+        description: DOI of the accession.
+        example: 10.5555/NBG2045
       Comments:
         type: long_text
-        description: What is known about the material that no column holds, such as its pedigree, breeding
-          history or notable traits.
+        description: What is known about the germplasm that no column holds, such as its pedigree, breeding
+          history, notable traits, or published genetic data on it, cited by its DOI or its ID in the database that
+          holds it.
         example: Small-seeded field bean line selected for early flowering. The seeds are round and buff coloured.
 
   SeedLot:
@@ -213,7 +228,7 @@ tables:
 
   ExperimentIntervention:
     code: I
-    one_row_is: the intervention level of one unit
+    one_row_is: the level one unit received of one factor
     filled_in: before
     needed: in experiments with interventions
     columns:
@@ -226,21 +241,24 @@ tables:
       UNID:
         type: id
         required: true
-        unique: true
         links_to: ExperimentalUnit
         description: Unit that received the intervention.
         example: nordbean_irrigation_northfield_2025_plot101
+      Factor:
+        type: text
+        required: true
+        description: Factor that the level is of.
+        example: WaterRegime
       Intervention:
         type: text
         required: true
-        description: Level the unit received. With several factors, the combination of levels, such as
-          `HighWaterInoculated`.
+        description: Level of the factor that the unit received.
         example: HighWater
       Description:
         type: long_text
         required: true
-        description: "The intervention system in the experiment, with every level defined concretely: what was
-          done, how much and when. Also which level is the control, if there is one."
+        description: "The intervention system in the experiment, with every factor and level defined concretely:
+          what was done, how much and when. Also which level is the control, if there is one."
 
   Management:
     code: MM
@@ -466,13 +484,13 @@ tables:
       Description:
         type: long_text
         required: true
-        description: What the feature is and what its values mean.
+        description: What the feature is and what its values mean, and the outside list they come from, if any.
         example: Texture class of the topsoil, from a soil map.
 
 # Rules that span tables, checked after the links. Each name is implemented in the validator.
 rules:
   - climate_unit_in_experiment        # a Climate UNID that is filled in belongs to the row's EXPID
-  - one_intervention_per_unit         # in experiments with interventions, every unit has a row in ExperimentIntervention
+  - one_level_per_unit_and_factor     # in experiments with interventions, every unit has one row in ExperimentIntervention for each factor
   - every_experiment_has_a_unit       # every experiment has at least one unit
   - no_seed_lot_descends_from_itself  # ParentSLID never leads back to the seed lot, however many generations back
   - parent_seed_lot_harvested_first   # a seed lot is harvested after its ParentSLID

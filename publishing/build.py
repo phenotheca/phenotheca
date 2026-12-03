@@ -55,9 +55,9 @@ sys.path.insert(0, str(REPOSITORY_FOLDER / "schema"))
 
 from collection_sheet import REPOSITORY, SITE  # noqa: E402
 from schema_md import TYPE_NAMES, link, markdown_table  # noqa: E402
-from validation import (CONTRIBUTORS_FILE, NONE, Checked, Grant, Person, Schema, TableDef,  # noqa: E402
-                        ValidationError, at, joined, load_schema, orcid_problem, read_affiliations, read_yaml,
-                        same_version, validate_files, yaml_id, yaml_mapping, yaml_text)
+from validation import (CONTRIBUTORS_FILE, DOI, NONE, TYPE_HINTS, Checked, Grant, Person, Schema,  # noqa: E402
+                        TableDef, ValidationError, at, joined, load_schema, orcid_problem, read_affiliations,
+                        read_yaml, same_version, validate_files, yaml_id, yaml_mapping, yaml_text)
 
 TEMPLATE = HERE / "README_TEMPLATE.md"
 
@@ -98,7 +98,6 @@ LICENCE_TEXT = {
 CURATOR_KEYS = ("family_name", "given_names", "orcid", "affiliations")
 VERSION_KEYS = ("version", "folder", "id", "date", "format")
 CROSSWALK_HEADER = ["Contribution", "Table", "OldID", "NewID"]
-DOI = re.compile(r"10\.[0-9]{4,9}/\S+")
 
 # What a preview shows where the date or a DOI of the version will be
 NOT_YET = "(set when published)"
@@ -615,6 +614,17 @@ def files_table(frames: dict[str, pd.DataFrame], schema: Schema) -> str:
         for name, table in schema.tables.items()])
 
 
+def types_table(schema: Schema) -> str:
+    """How a value of each type in the schema is written, in the order of schema.md's section on data types."""
+    used = {column.type for table in schema.tables.values() for column in table.columns.values()}
+    rows = [["Type", "How it is written"]]
+    for kind, name in TYPE_NAMES.items():
+        if kind in used:
+            see = " See [Features cells](#features-cells)." if kind == "features" else ""
+            rows.append([name, TYPE_HINTS[kind] + see])
+    return markdown_table(rows)
+
+
 def tables_section(schema: Schema) -> str:
     """Every table, under a heading of its own, with its columns."""
     parts = []
@@ -999,6 +1009,7 @@ def build(folder: Path, commit: str, release: Release | None = None, state: str 
         "climate_variables": climate_table(frames),
         "files": files_table(frames, schema),
         "tables": tables_section(schema),
+        "types": types_table(schema),
         "changes": "\n\n".join(part for part in (
             changes, changes_text(last, frames, schema, renames, people, funding, diagram)) if part),
         "contacts": contacts_list(frames, people),
