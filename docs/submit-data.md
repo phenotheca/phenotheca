@@ -66,25 +66,37 @@ To install it, open the Extensions view in VS Code with Ctrl+Shift+X, or Cmd+Shi
   curl -LsSf https://astral.sh/uv/install.sh | sh
   ```
 
-Then close VS Code, open it again, and check in a new terminal that this prints a version number:
+If it reports an error on Windows, run this one instead.
 
 ```
-uv --version
+winget install --id=astral-sh.uv -e
 ```
+
+If it asks you to agree to the terms of its sources, type `Y` and press Enter.
+
+Then close VS Code and open it again.
+
+If winget fails too, download uv yourself, and keep the file for step 4. Or leave it to the AI, which offers to fetch uv if it cannot find it.
+
+1. Open *Start*, type *About your PC*, and open it. Under *Device specifications*, read *System type*.
+2. Open the [releases of uv](https://github.com/astral-sh/uv/releases), and find *Assets* under the newest one, at the top. Download the file for your system type. If it is not listed, show all the assets.
+   - If it says *64-bit operating system, x64-based processor*, download `uv-x86_64-pc-windows-msvc.zip`.
+   - If it says *64-bit operating system, ARM-based processor*, download `uv-aarch64-pc-windows-msvc.zip`.
+   - If it says *32-bit operating system*, download `uv-i686-pc-windows-msvc.zip`.
 
 ### git
 
 git is a program that copies this repository and keeps track of its versions. It is optional, but with a git copy, the notes can say exactly which version of the format your data was converted to.
 
 - Windows: download Git for Windows from <https://git-scm.com/downloads/win>, and install it with the choices it suggests.
-- macOS: run the command below in a terminal. If git is missing, macOS offers to install it.
+- macOS: run this in a terminal. If git is missing, macOS offers to install it.
+
+  ```
+  git --version
+  ```
 - Linux: install it with your package manager, such as `sudo apt install git` on Ubuntu.
 
-Then close VS Code, open it again, and check in a new terminal that this prints a version number:
-
-```
-git --version
-```
+Then close VS Code and open it again.
 
 If you would rather not use a terminal, [GitHub Desktop](https://desktop.github.com/) can copy the repository too. Without either, download it as a ZIP in step 4.
 
@@ -109,10 +121,18 @@ Make one folder for the data contribution, named after it, such as `nordbean_irr
      ```
      git clone https://github.com/phenotheca/phenotheca.git
      ```
+
+     If git is not recognized, close VS Code, open it again, and try once more. If it still fails, use one of the other two ways.
    - With GitHub Desktop, choose *File* → *Clone repository*, give it the address <https://github.com/phenotheca/phenotheca.git>, and choose a local path inside the contribution folder.
-   - Without either, download it as a ZIP (*Code* → *Download ZIP* on GitHub), unzip it into the folder, and rename `phenotheca-main` to `phenotheca`.
-3. **Make a folder `raw_data`**, and copy into it your data files and the documents that describe them. Copy rather than move them, so that you keep your originals. Subfolders are fine. Make one called `notes` as well, for what is written down during the conversion.
-4. **Make the files in `raw_data` read-only**, so that nothing can change them by accident. Do it again whenever you add files.
+   - Without either, download it as a ZIP file.
+     1. Open the [repository on GitHub](https://github.com/phenotheca/phenotheca), choose the green *Code* button, and then *Download ZIP*. The file, `phenotheca-main.zip`, goes to your *Downloads* folder.
+     2. Copy the folder in it into the contribution folder.
+        - Windows: in File Explorer, open your *Downloads* folder, and double-click the file. It opens like a folder, with a folder `phenotheca-main` in it. Select that, copy it with Ctrl+C, open the contribution folder, and paste it there with Ctrl+V.
+        - macOS: in Finder, open your *Downloads* folder, and double-click the file, unless your Mac has unzipped it already. Select the folder `phenotheca-main`, copy it with Cmd+C, open the contribution folder, and paste it there with Cmd+V.
+     3. In VS Code, right-click `phenotheca-main` in the list of files, choose *Rename*, and name it `phenotheca`.
+3. **If you downloaded uv yourself** in step 2, move the file into the folder, right-click it there, and choose *Extract All*, then *Extract*.
+4. **Make a folder `raw_data`**, and copy into it your data files and the documents that describe them. Copy rather than move them, so that you keep your originals. Subfolders are fine. Make one called `notes` as well, for what is written down during the conversion.
+5. **Make the files in `raw_data` read-only**, so that nothing can change them by accident. Do it again whenever you add files.
    - Windows: in File Explorer, right-click `raw_data`, choose *Properties*, tick *Read-only*, and apply it to all subfolders and files.
    - macOS and Linux: run this in a terminal in VS Code:
 
@@ -155,7 +175,9 @@ Then type:
 Read phenotheca/conversion/AI_INSTRUCTIONS.md and follow it.
 ```
 
-Use the same line whenever you come back: in a new session, after a break, or with corrections or more data after a handover. The AI carries on from its notes.
+Use the same line whenever you come back: in a new session, after a break or a usage limit of your AI tool, or with corrections or more data after a handover. The AI carries on from its notes.
+
+If the AI cannot find `AI_INSTRUCTIONS.md`, check that VS Code has the contribution folder open, and that the copy of this repository is in it as `phenotheca`, as in [step 4](#4-set-up-the-folder).
 
 ## 6. Find what is missing, and fill it in
 
@@ -171,7 +193,7 @@ Save each answer in a file in `raw_data/notes`, as the rules of the folder say. 
 2. Copy the AI's draft into it, correct it, and save it.
 3. Make it read-only, as in [step 4](#4-set-up-the-folder).
 
-To correct a file that is already there, make it writable first, as in step 4.
+To correct a file that is already there, or when VS Code cannot save one, make it writable first, as in step 4.
 
 If you don't know an answer, try to find out, from a colleague, the person who ran the trial, a notebook or a protocol, and add what you find as a file. If nobody knows, or the data has been lost, it is noted as missing.
 
@@ -298,10 +320,3 @@ The collection sheet is no longer the recommended way to contribute data, but it
 4. Download the tables from the app (*Download tables as CSV*). `contributors.yaml` comes with them.
 5. If you can, have a colleague review the filled-in sheet.
 6. Hand over, as in [step 10](#10-hand-over).
-
-## When something goes wrong
-
-- **`uv --version` or `git --version` says the command is not recognized, or not found.** Close VS Code, open it again, and try once more in a new terminal. If it still fails, install it again, as in [step 2](#2-install-what-you-need). Otherwise, ask the AI to work without these tools.
-- **The AI cannot find `AI_INSTRUCTIONS.md`.** Check that VS Code has the contribution folder open, and that the copy of this repository is in it as `phenotheca`, as in [step 4](#4-set-up-the-folder).
-- **VS Code cannot save a file in `raw_data/notes`.** The file is read-only: make it writable, save it, and make it read-only again, as in [step 4](#4-set-up-the-folder).
-- **The AI tool says you have reached a usage limit.** Come back with the line from [step 5](#5-open-the-folder-in-your-ai-tool) when it lets you. The AI carries on from its notes.
