@@ -302,8 +302,6 @@ The collection sheet is no longer the recommended way to contribute data, but it
 ## When something goes wrong
 
 - **`uv --version` or `git --version` says the command is not recognized, or not found.** Close VS Code, open it again, and try once more in a new terminal. If it still fails, install it again, as in [step 2](#2-install-what-you-need). Otherwise, ask the AI to work without these tools.
-- **The AI says that uv does not work.** Do the same, and then start the AI again with the line from [step 5](#5-open-the-folder-in-your-ai-tool).
 - **The AI cannot find `AI_INSTRUCTIONS.md`.** Check that VS Code has the contribution folder open, and that the copy of this repository is in it as `phenotheca`, as in [step 4](#4-set-up-the-folder).
-- **VS Code cannot save a file in `raw_data/notes`.** The file is read-only: make it writable, save it, and make it read-only again, as in step 4.
-- **The AI says that a file in `raw_data` has changed.** `conversion.py` stops when a file it reads is not as it was. If you corrected the file, tell the AI why. If you didn't, find out what changed it before you go on.
-- **The AI tool says you have reached a usage limit.** Come back with the line from step 5 when it lets you. The AI carries on from its notes.
+- **VS Code cannot save a file in `raw_data/notes`.** The file is read-only: make it writable, save it, and make it read-only again, as in [step 4](#4-set-up-the-folder).
+- **The AI tool says you have reached a usage limit.** Come back with the line from [step 5](#5-open-the-folder-in-your-ai-tool) when it lets you. The AI carries on from its notes.
