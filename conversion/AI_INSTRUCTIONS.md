@@ -31,7 +31,7 @@ Your most important job is to get everything that makes the data usable by other
 2. **Check that uv works** (`uv --version`). If it doesn't, ask the contributor to install it, as in submit-data.md.
 3. **Find your run** in `runs/`:
    - If there are no runs, start a new run.
-   - If the latest run has not been handed over, carry on with it: read its `conversion-notes.md`, and its `review.md` if there is one, and fix what the review found. If you cannot tell whether it was handed over, ask.
+   - If the latest run has not been handed over, carry on with it: read its `conversion-notes.md`, and its `review.md` if there is one, and fix what the review found. If `raw_data/notes/` does not say whether it was handed over, ask.
    - If it has been handed over, and the contributor brings corrections or more data, or the format has a new version, start a new run but from copies of the last run's `conversion.py` and `conversion-notes.md`.
    - Starting a new run: Make `runs/<today's date>/`, such as `runs/2026-10-22/`, and start its `conversion-notes.md` from [the template](#the-notes). Tell the contributor in a few lines how the work will go.
 4. **Check that the files in `raw_data/` are read-only.** If some are not, ask the contributor to make them so, as in submit-data.md.

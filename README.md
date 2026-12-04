@@ -24,7 +24,7 @@ The data itself is not kept here. [Where the data is](docs/datasets.md) lists th
 
 1. **Convert.** On the contributor's own computer, an AI reads their files, asks about everything the files do not say, and writes a script that turns them into the tables. The contributor saves each answer as a file, and has the last word. Without an AI, the contributor writes the script, or fills in a workbook by hand.
 2. **Review.** A fresh AI session, or a colleague, checks the tables against the raw files, and gives them a FAIR score, for how well they are described for others to find and use.
-3. **Merge.** The contributor hands over the tables, and a file that says who to credit. The data manager's AI finds where the contributions overlap, such as one trait under two IDs, and proposes what to change. The data manager decides every change.
+3. **Merge.** The contributor sends the tables, and a file that says who to credit, to the data manager of the dataset. The data manager's AI finds where the contributions overlap, such as one trait under two IDs, and proposes what to change. The data manager decides every change.
 4. **Publish.** Each merge becomes a new version, with a DOI, of the public dataset on Zenodo, or of the restricted one of a project whose data is not public yet. Everyone who made the data is named as a creator, so that they are cited with it.
 
 The raw files, the script and the notes stay with the contributor. Nothing in the tables is edited by hand, so every change can be seen and repeated. A published version is never changed, only followed by a new one. And the same plant material, seed lot or trait gets the same ID in every dataset.

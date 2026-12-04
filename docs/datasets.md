@@ -18,4 +18,4 @@ Add a row when a dataset gets a DOI, open or restricted:
 - **Access:** open, or restricted.
 - **Schema version:** the version of the format its latest version follows.
 - **Status:** ongoing while data are still being added, or finished.
-- **Contact:** who to ask about the dataset, or for access to it.
+- **Contact:** who to ask about the dataset, for access to it, or about contributing to it.

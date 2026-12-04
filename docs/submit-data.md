@@ -1,6 +1,6 @@
 # Submitting data
 
-This guide is for researchers who want to add their phenotype data to Phenotheca. It goes from your raw files to the tables of the [format](../schema/schema.md), and ends with a folder you keep: the raw data, what turned it into the tables, and notes on what was changed and why. Your AI reads this guide too.
+This guide is for researchers who want to add their phenotype data to Phenotheca. It goes from your raw files to the tables of the [format](../schema/schema.md), and ends with the tables, which you send to your data manager, and a folder you keep: the raw data, what turned it into the tables, and notes on what was changed and why. Your AI reads this guide too.
 
 You can make the tables in three ways. An AI agent can read your files, ask you about everything it cannot tell from them, and write a script, `conversion.py`, that turns them into the tables. You can write that script yourself, without an AI. Or you can fill in the [collection sheet](#the-collection-sheet), a workbook with one sheet per table of the format. The first two use the same folder and the same steps. With the third, you fill in the tables by hand and check them in the app. An AI is the easiest and fastest way to write the script, and the recommended one.
 
@@ -282,9 +282,11 @@ The review has to be done by someone other than whoever made the tables, which i
 
 ## 10. Hand over
 
-How to hand over the tables is still to be decided. Until then, keep the folder as it is. This step is yours: the AI never sends data anywhere.
+When the review passes, send the tables to your data manager. They merge the contributions into a dataset, your project's or the public one, and publish it on Zenodo, as in [publish-data.md](publish-data.md). If you don't know who your data manager is, ask the contact of the dataset in [datasets.md](datasets.md), or of the public dataset if yours is not listed.
 
-Keep the folder after handing over, too: `raw_data`, the script and the notes are what keep the conversion traceable and reproducible. Corrections or more data after a handover go in a new run, as the [rules of the folder](#the-rules-of-the-folder) say.
+Send the `tables/` folder of the finished run, with `contributors.yaml` in it, and the run's `review.md`, which shows that it passed. With the [collection sheet](#the-collection-sheet), send the tables and `contributors.yaml` you downloaded from the app instead. Send them in a way you agree on with the data manager. This step is yours, as the AI never sends data anywhere.
+
+Keep the folder after handing over, too: `raw_data`, the script and the notes are what keep the conversion traceable and reproducible. Corrections or more data after a handover go in a new run, as the [rules of the folder](#the-rules-of-the-folder) say. Hand it over in the same way, and tell the data manager what changed, and why, so that the next version of the dataset can say so.
 
 ## The collection sheet
 

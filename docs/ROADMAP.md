@@ -23,11 +23,6 @@ The decisions behind this repository, the work still to do, and the questions st
 | Guides | One per role, for the contributor, the reviewer, the data manager and the maintainers, written for people, and read by AIs too. Only the AI instructions are written for the AI alone. |
 | Licences | Code: GPL-3.0. The schema documentation, the collection sheet and the public dataset: CC-BY-4.0. A restricted dataset is Other (Not Open) on Zenodo, and its README says that passing its data on, publishing from them or using them outside the project needs the permission of everyone who made them. |
 
-## To do
-
-- [ ] Publish the first version of the public dataset, as in [publish-data.md](publish-data.md): on the sandbox first.
-- [ ] Decide how contributors hand over their tables, and say so in step 10 of [submit-data.md](submit-data.md#10-hand-over).
-
 ### Validator plots
 
 The app's right-hand panel is kept for plots that show data that passes the validator but is wrong. Which plots is still to be decided. Ideas:
